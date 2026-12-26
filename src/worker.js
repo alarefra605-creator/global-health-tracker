@@ -68,15 +68,22 @@ async function runScheduledSync(env) {
   await retryPendingTelegram(env);
 }
 
-async function runSource(env, source, operation) {
+export async function runSource(env, source, operation) {
   const started = new Date().toISOString();
+  const inserted = await env.DB.prepare(
+    "INSERT INTO sync_log (source,fetched_at,records,status) VALUES (?,?,?,?)"
+  ).bind(source, started, 0, "running").run();
+  const row = await env.DB.prepare("SELECT id FROM sync_log ORDER BY id DESC LIMIT 1").first();
   try {
-    const records = await operation();
-    await env.DB.prepare("INSERT INTO sync_log (source,fetched_at,records,status) VALUES (?,?,?,?)")
-      .bind(source, new Date().toISOString(), Number(records || 0), "success").run();
+    const records = Number(await operation() || 0);
+    await env.DB.prepare("UPDATE sync_log SET fetched_at=?,records=?,status=? WHERE id=?")
+      .bind(new Date().toISOString(), records, "success", row.id).run();
+    return records;
   } catch (error) {
-    await env.DB.prepare("INSERT INTO sync_log (source,fetched_at,records,status) VALUES (?,?,?,?)")
-      .bind(source, new Date().toISOString(), 0, "error: " + String(error?.message || error).slice(0, 400)).run();
+    const message = String(error?.message || error).slice(0, 400);
+    await env.DB.prepare("UPDATE sync_log SET fetched_at=?,records=?,status=? WHERE id=?")
+      .bind(new Date().toISOString(), 0, "error: " + message, row.id).run();
+    return 0;
   }
 }
 
@@ -133,45 +140,73 @@ async function updateWHOFluNet(env) {
 async function updateECDC(env) {
   const response = await fetch(ECDC_URL, { headers: { Accept: "text/csv" } });
   if (!response.ok) throw new Error("ECDC dataset HTTP " + response.status);
-  const csvText = await response.text();
-  const iterator = parseCSV(csvText), first = iterator.next();
-  if (first.done) throw new Error("ECDC dataset returned no header");
-  const headers = first.value.map(x => x.trim().toLowerCase()), col = name => headers.indexOf(name);
-  for (const name of ["countryname","yearweek","pathogen","indicator","value"]) {
-    if (col(name) < 0) throw new Error("ECDC dataset schema missing " + name);
-  }
-
-  let latestPeriod = "", skipHeader = true;
-  for (const row of parseCSV(csvText)) {
-    if (skipHeader) { skipHeader = false; continue; }
-    const period = String(row[col("yearweek")] || "");
-    if (period && period > latestPeriod) latestPeriod = period;
-  }
+  const selected = selectECDCRows(await response.text());
+  if (!selected.rows.length) throw new Error("ECDC dataset contains no valid total observations");
+  const latestPeriod = selected.rows.reduce((latest, row) => row[3] > latest ? row[3] : latest, "");
   const latestWeek = isoWeekStart(latestPeriod);
   if (!latestWeek) throw new Error("ECDC dataset has an unsupported yearweek value: " + latestPeriod);
   const ageDays = (Date.now() - latestWeek.getTime()) / 86400000;
-  if (ageDays > 42) {
-    throw new Error("ECDC downloadable dataset is stale: latest observation " + latestPeriod +
-      " is " + Math.floor(ageDays) + " days old; no new records imported");
-  }
-
-  const minYear = new Date().getUTCFullYear() - 2, now = new Date().toISOString();
-  let batch = [], count = 0;
-  for (const row of parseCSV(csvText)) {
-    const period = row[col("yearweek")], country = row[col("countryname")];
-    const year = Number(String(period || "").slice(0,4)), indicator = String(row[col("indicator")] || "").toLowerCase();
-    const value = Number(row[col("value")]);
-    if (!country || !period || !Number.isFinite(year) || year < minYear || !Number.isFinite(value)) continue;
-    if (!["positivity","detections","tests"].includes(indicator)) continue;
-    const pathogen = row[col("pathogen")] || "Unknown", unit = indicator === "positivity" ? "percent" : "tests_or_detections";
-    batch.push(surveillanceInsert(env,"ECDC ERVISS",country,pathogen,indicator,period,value,unit,
-      "https://github.com/EU-ECDC/Respiratory_viruses_weekly_data",now));
-    if (batch.length >= 80) { count += batch.length; await env.DB.batch(batch); batch = []; }
-  }
-  if (batch.length) { count += batch.length; await env.DB.batch(batch); }
-  return count;
+  if (ageDays > 42) throw new Error("ECDC downloadable dataset is stale: latest observation " +
+    latestPeriod + " is " + Math.floor(ageDays) + " days old; no new records imported");
+  const minYear = new Date().getUTCFullYear() - 2;
+  const recentRows = selected.rows.filter(row => Number(row[3].slice(0,4)) >= minYear);
+  return saveSurveillance(env, "ECDC ERVISS", ECDC_URL, recentRows);
 }
 
+export function selectECDCRows(csvText) {
+  const iterator = parseCSV(csvText);
+  const first = iterator.next();
+  if (first.done) return { rows: [], conflicts: 0 };
+  const headers = first.value.map(value => value.trim().toLowerCase());
+  const col = name => headers.indexOf(name);
+  for (const name of ["countryname","yearweek","pathogen","indicator","value"]) {
+    if (col(name) < 0) throw new Error("ECDC dataset schema missing " + name);
+  }
+  const unique = new Map();
+  let conflicts = 0;
+  for (const fields of iterator) {
+    const get = name => col(name) < 0 ? "" : String(fields[col(name)] ?? "").trim();
+    const country = get("countryname"), period = get("yearweek");
+    const pathogen = get("pathogen") || "Unknown";
+    const indicator = get("indicator").toLowerCase();
+    const rawValue = get("value"), value = Number(rawValue);
+    const subtype = get("pathogensubtype");
+    const pathogenType = get("pathogentype");
+    const age = get("age").toLowerCase();
+    if (!country || !/^\d{4}-?W\d{2}$/i.test(period) || !["positivity","detections","tests"].includes(indicator) ||
+        rawValue === "" || !Number.isFinite(value) || (age && age !== "total")) continue;
+    if (subtype && subtype.toLowerCase() !== "total" && subtype.toLowerCase() !== pathogen.toLowerCase() &&
+        subtype.toLowerCase() !== pathogenType.toLowerCase()) continue;
+    const key = [country,pathogen,indicator,period].join("|");
+    const row = [country,pathogen,indicator,period,value,indicator === "positivity" ? "percent" : "tests_or_detections"];
+    if (unique.has(key)) {
+      if (unique.get(key)[4] !== value) { conflicts++; unique.delete(key); }
+      continue;
+    }
+    unique.set(key,row);
+  }
+  return { rows: [...unique.values()], conflicts };
+}
+
+export async function saveSurveillance(env, source, sourceUrl, rows) {
+  let changed = 0;
+  const now = new Date().toISOString();
+  for (const row of rows) {
+    const [country,pathogen,indicator,period,value,unit] = row;
+    const result = await env.DB.prepare(
+      `INSERT INTO surveillance_records
+       (source,country,pathogen,indicator,period,value,unit,source_url,fetched_at)
+       VALUES (?,?,?,?,?,?,?,?,?)
+       ON CONFLICT(source,country,pathogen,indicator,period) DO UPDATE SET
+       value=excluded.value,unit=excluded.unit,source_url=excluded.source_url,fetched_at=excluded.fetched_at
+       WHERE surveillance_records.value IS NOT excluded.value
+          OR surveillance_records.unit IS NOT excluded.unit
+          OR surveillance_records.source_url IS NOT excluded.source_url`
+    ).bind(source,country,pathogen,indicator,period,value,unit,sourceUrl,now).run();
+    changed += Number(result.meta?.changes || 0);
+  }
+  return changed;
+}
 export function isoWeekStart(value) {
   const match = String(value || "").match(/^(\d{4})-?W?(\d{2})$/i);
   if (!match) return null;
