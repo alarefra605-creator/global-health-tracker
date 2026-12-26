@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "global-health-tracker",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-26",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "global-health-tracker-db",
+      "database_id": "04e36a11-a814-44be-9ec4-2420b1d06491"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "0 */6 * * *"
+    ]
+  }
+}

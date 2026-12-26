@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Global Health Tracker - متابعة مؤشرات الأمراض والفيروسات من مصادر صحية رسمية">
+<title>Global Health Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#08121d;--panel:#101f2d;--line:#22384a;--text:#eaf2f8;--muted:#9bb0c2;--accent:#36c6b0;--warn:#f2bd61}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#123044 0,transparent 35%),var(--bg);color:var(--text);font-family:system-ui,Tahoma,Arial,sans-serif}
+header{padding:26px max(18px,calc((100% - 1180px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:clamp(20px,3vw,30px);font-weight:800}.brand span{color:var(--accent)}.sub{color:var(--muted);font-size:13px;margin-top:5px}
+button,select{background:#183247;color:var(--text);border:1px solid #31536b;border-radius:10px;padding:10px 14px;font:inherit}
+main{max-width:1180px;margin:26px auto;padding:0 18px}.notice{border:1px solid #6d572f;background:#332817;color:#ffe1a8;padding:13px 15px;border-radius:12px;line-height:1.7;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{background:linear-gradient(145deg,#132638,#0e1b28);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
+.kicker{color:var(--muted);font-size:13px}.value{font-size:27px;font-weight:800;margin:8px 0}.small{font-size:12px;color:var(--muted);line-height:1.6}
+h2{font-size:19px;margin:28px 0 12px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;padding:12px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.status{display:inline-block;border-radius:30px;padding:4px 9px;background:#173b38;color:#80e1cf;font-size:12px}.empty{text-align:center;color:var(--muted);padding:26px}
+footer{max-width:1180px;margin:36px auto;padding:18px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+a{color:#75d9ce}.ltr{direction:ltr;unicode-bidi:embed}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.grid{grid-template-columns:1fr}.value{font-size:24px}header{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">GLOBAL <span>HEALTH</span> TRACKER</div><div class="sub" data-i18n="tag">منصة متابعة المؤشرات الصحية والأمراض حول العالم</div></div>
+ <div><button id="langBtn">English</button> <button id="refreshBtn" data-i18n="refresh">تحديث البيانات</button></div>
+</header>
+<main>
+ <div class="notice" data-i18n="disclaimer">تنبيه: البيانات المعروضة مؤشرات ترصدية وليست عددًا كاملًا للمصابين. قد تختلف دورية النشر والتغطية الجغرافية حسب المصدر.</div>
+ <div class="toolbar"><div><b data-i18n="overview">نظرة عامة</b><div class="small" id="updated">جارٍ تحميل حالة البيانات...</div></div><span class="status" id="connection">...</span></div>
+ <section class="grid">
+  <div class="card"><div class="kicker" data-i18n="flu">الإنفلونزا</div><div class="value" id="fluValue">—</div><div class="small" id="fluMeta">CDC · الولايات المتحدة</div></div>
+  <div class="card"><div class="kicker">COVID-19</div><div class="value" id="covidValue">—</div><div class="small" id="covidMeta">CDC · الولايات المتحدة</div></div>
+  <div class="card"><div class="kicker">RSV</div><div class="value" id="rsvValue">—</div><div class="small" id="rsvMeta">CDC · الولايات المتحدة</div></div>
+  <div class="card"><div class="kicker" data-i18n="tracked">أمراض قيد التغطية</div><div class="value">10+</div><div class="small" data-i18n="coverage">التغطية تختلف حسب توفر المصدر</div></div>
+ </section>
+ <h2 data-i18n="tableTitle">أحدث المؤشرات المتاحة</h2>
+ <div class="card" style="overflow:auto">
+  <table><thead><tr><th data-i18n="disease">المرض / العامل الممرض</th><th data-i18n="metric">المؤشر</th><th data-i18n="period">الفترة</th><th data-i18n="source">المصدر والنطاق</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">...</td></tr></tbody></table>
+ </div>
+ <h2 data-i18n="sourcesTitle">المصادر الرسمية</h2>
+ <div class="grid">
+  <div class="card"><b>WHO FluNet</b><p class="small">رصد فيروسات الإنفلونزا عالميًا</p><a href="https://www.who.int/tools/flunet" target="_blank" rel="noopener">فتح المصدر</a></div>
+  <div class="card"><b>WHO RespiMart</b><p class="small">بيانات الإنفلونزا وRSV وSARS-CoV-2</p><a href="https://www.who.int/tools/respimart" target="_blank" rel="noopener">فتح المصدر</a></div>
+  <div class="card"><b>ECDC ERVISS</b><p class="small">مراقبة الأمراض التنفسية في أوروبا</p><a href="https://erviss.org/" target="_blank" rel="noopener">فتح المصدر</a></div>
+  <div class="card"><b>CDC Respiratory Data</b><p class="small">مؤشرات الترصد الأمريكية</p><a href="https://www.cdc.gov/respiratory-viruses/data/" target="_blank" rel="noopener">فتح المصدر</a></div>
+ </div>
+</main>
+<footer>Global Health Tracker · <span data-i18n="footer">مشروع معلوماتي مستقل. لا يُستخدم للتشخيص أو اتخاذ قرارات علاجية.</span></footer>
+<script>
+const words={
+ ar:{tag:"منصة متابعة المؤشرات الصحية والأمراض حول العالم",refresh:"تحديث البيانات",disclaimer:"تنبيه: البيانات المعروضة مؤشرات ترصدية وليست عددًا كاملًا للمصابين. قد تختلف دورية النشر والتغطية الجغرافية حسب المصدر.",overview:"نظرة عامة",flu:"الإنفلونزا",tracked:"أمراض قيد التغطية",coverage:"التغطية تختلف حسب توفر المصدر",tableTitle:"أحدث المؤشرات المتاحة",disease:"المرض / العامل الممرض",metric:"المؤشر",period:"الفترة",source:"المصدر والنطاق",sourcesTitle:"المصادر الرسمية",footer:"مشروع معلوماتي مستقل. لا يُستخدم للتشخيص أو اتخاذ قرارات علاجية.",loading:"جارٍ تحميل حالة البيانات...",live:"تم الاتصال بالخادم",offline:"تعذر الاتصال بالخادم",none:"لا توجد بيانات مستلمة بعد",positivity:"إيجابية الاختبارات",us:"CDC · الولايات المتحدة"},
+ en:{tag:"Global monitoring of health indicators and diseases",refresh:"Refresh data",disclaimer:"Notice: displayed values are surveillance indicators, not a complete count of infections. Reporting frequency and geographic coverage vary by source.",overview:"Overview",flu:"Influenza",tracked:"Tracked diseases",coverage:"Coverage depends on source availability",tableTitle:"Latest available indicators",disease:"Disease / pathogen",metric:"Metric",period:"Period",source:"Source and coverage",sourcesTitle:"Official sources",footer:"Independent information project. Not for diagnosis or treatment decisions.",loading:"Loading data status...",live:"Connected to server",offline:"Server connection unavailable",none:"No data received yet",positivity:"Test positivity",us:"CDC · United States"}
+};
+let lang="ar", cache=[];
+function setLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=words[lang][e.dataset.i18n]);document.getElementById("langBtn").textContent=lang==="ar"?"English":"العربية";render(cache)}
+function pct(v){let n=Number(v);return Number.isFinite(n)?(n*100).toFixed(1)+"%":"—"}
+function render(data){cache=data||[];let body=document.getElementById("rows");body.innerHTML="";
+ const names={influenza:"Influenza",covid:"COVID-19",rsv:"RSV"};
+ for(const [key,id] of [["influenza","flu"],["covid","covid"],["rsv","rsv"]]){
+  let item=cache.find(x=>(x.pathogen||"").toLowerCase().includes(key==="influenza"?"influenza":key));
+  document.getElementById(id+"Value").textContent=item?pct(item.percent_test_positivity):"—";
+  document.getElementById(id+"Meta").textContent=item?`CDC · US · ${item.week_end||""}`:words[lang].us;
+ }
+ if(!cache.length){body.innerHTML=`<tr><td colspan="4" class="empty">${words[lang].none}</td></tr>`;return}
+ cache.slice(0,30).forEach(x=>{let tr=document.createElement("tr");[x.pathogen||"—",words[lang].positivity,pct(x.percent_test_positivity)+" · "+(x.week_end||"—"),"CDC · United States"].forEach(v=>{let td=document.createElement("td");td.textContent=v;tr.appendChild(td)});body.appendChild(tr)});
+}
+async function load(){document.getElementById("updated").textContent=words[lang].loading;try{let r=await fetch("/api/indicators",{cache:"no-store"});if(!r.ok)throw Error("API "+r.status);let j=await r.json();render(j.data||[]);document.getElementById("connection").textContent=words[lang].live;document.getElementById("updated").textContent=(lang==="ar"?"آخر تحديث في قاعدة البيانات: ":"Last database update: ")+(j.lastUpdated||"—");}catch(e){document.getElementById("connection").textContent=words[lang].offline;document.getElementById("updated").textContent=e.message;render([])}}
+document.getElementById("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";setLang();load()};
+document.getElementById("refreshBtn").onclick=load;setLang();load();
+</script>
+</body></html>
