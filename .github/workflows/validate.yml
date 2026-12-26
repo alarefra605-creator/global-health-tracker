@@ -20,5 +20,7 @@ jobs:
           python-version: "3.x"
       - name: Check Worker JavaScript syntax
         run: node --check src/worker.js
+      - name: Test Worker helper functions
+        run: node --test tests/*.test.js
       - name: Test D1 migration and alert delivery constraints
         run: python tests/schema_test.py
