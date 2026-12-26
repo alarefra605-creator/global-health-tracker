@@ -47,3 +47,7 @@ The MCP endpoint is `https://<deployed-worker-domain>/mcp`; the health endpoint 
 This initial bridge uses bearer-token authentication and JSON-RPC over HTTP. Before connecting it to a ChatGPT custom connector, confirm that the connector configuration supports this authentication mode and transport. If the client requires OAuth or the full Streamable HTTP session flow, add that compatibility layer before exposing the endpoint.
 
 Never commit API tokens, MCP access tokens, account secrets, or local `.dev.vars` files.
+
+## Cloudflare build trigger
+
+A documentation-only commit can be used to trigger the configured Cloudflare build for this branch. This section also confirms the deployment target is the separate MCP Worker, not the public website Worker.
