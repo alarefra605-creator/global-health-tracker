@@ -1,37 +1,64 @@
-# Global Health Tracker — Cloud deployment starter
+# Global Health Tracker
 
-## What's included
-- Responsive Arabic/English public dashboard.
-- Cloudflare Worker API and static assets.
-- D1 schema for stored weekly indicators and sync history.
-- Cron trigger every 6 hours (UTC) to fetch CDC respiratory-virus test positivity data.
-- API endpoints: `/api/health` and `/api/indicators`.
+A public Arabic/English infectious-disease surveillance dashboard built on Cloudflare Workers, D1 and static assets.
 
-## Important data limitation
-The initial automated feed is CDC surveillance data for the United States only. Test positivity is not a count of infections and must not be presented as global case totals. WHO FluNet/RespiMart and ECDC feeds need separate integration/normalization before global country-level coverage can be claimed.
+## Current implementation
 
-## Deploy (requires your own accounts)
-1. Create a GitHub repository and upload the contents of this folder.
-2. Create a Cloudflare account and install Node.js on your computer.
-3. In this folder run:
-   - `npm install`
-   - `npx wrangler login`
-   - `npm run db:create`
-4. Copy the `database_id` returned by D1 creation into `wrangler.jsonc`, replacing `REPLACE_WITH_D1_DATABASE_ID`.
-5. Run `npm run db:migrate`.
-6. Run `npm run deploy`.
-7. In Cloudflare dashboard, verify the Worker deployment and Cron Trigger. Cron changes may take several minutes to propagate.
-8. Open the deployed `workers.dev` URL and test `/api/health`, then the homepage.
+- Existing CDC respiratory-virus test-positivity feed for the United States, retained in the original `indicators` table.
+- WHO FluNet CSV ingestion for country-level influenza detections and processed specimens. Test positivity is derived only when both positive and negative specimen counts are present in the published row.
+- ECDC ERVISS country-level sentinel positivity, detections and tests from the ECDC public weekly-data repository.
+- Official-publication news ingestion from WHO Disease Outbreak News and ECDC news RSS feeds. These are institutional publications, not automated proof that a newly reported outbreak is confirmed.
+- Country-level ECDC positivity choropleth. Countries without an exact country-name match or without a current data record remain unshaded.
+- API endpoints: `/api/health`, `/api/indicators`, `/api/surveillance`, `/api/news`, `/api/sync-status`.
+- Six-hour scheduled synchronization. Each source is logged independently in `sync_log`; source failures do not stop other source jobs.
 
-## First data sync
-After deployment, the scheduled job runs on the next matching six-hour boundary (UTC). For an initial sync, use Cloudflare dashboard's Worker test tooling or add a temporary authenticated admin sync route before going public. Do not expose an unauthenticated manual sync endpoint.
+## Data interpretation and limitations
 
-## Before public launch
-- Confirm the CDC endpoint and returned field names remain valid.
-- Add per-source freshness timestamps and source metadata.
-- Add WHO/ECDC country feeds with their own coverage labels.
-- Add monitoring/alerts for failed scheduled jobs.
-- Add rate limiting and a privacy policy if user-submitted data is ever introduced.
+- CDC records cover the United States only.
+- WHO FluNet covers country/area-level influenza virological surveillance reported by national laboratories. It is not a complete count of all influenza infections.
+- ECDC ERVISS covers the European surveillance reporting scope, not the whole world. The ECDC repository currently carries a notice about inconsistencies after its reporting-system transition and a pause in downloadable GitHub data updates; always inspect the latest observation period before interpreting freshness.
+- Test positivity, detections, tests and specimens are distinct indicators and must not be combined or described as total cases.
+- The map is a country-level visualization of ECDC sentinel test positivity only. It is not a map of individual cases, outbreak coordinates, or global disease prevalence.
+- WHO/ECDC RSS entries are marked as official-source publications. An official publication is not automatically a verified outbreak alert.
+- No Telegram credentials are stored in the repository. Telegram delivery is inactive until both secrets are configured.
+
+## Database migration
+
+The new functionality uses an additive migration, `migrations/0002_surveillance_news.sql`. It creates `surveillance_records`, `health_news` and `alert_delivery`; it does not drop, rename or replace the existing `indicators` or `sync_log` tables.
+
+After merging the feature branch into the deployment branch, apply pending migrations to the existing D1 database:
+
+```bash
+npx wrangler d1 migrations apply global-health-tracker-db --remote
+```
+
+Do not create a new D1 database or run `db:create` for this upgrade. Confirm the configured database name and ID in `wrangler.jsonc` before applying migrations.
+
+## Telegram notifications (optional)
+
+Create a Telegram bot with BotFather and obtain the destination chat ID. Configure both values as Cloudflare Worker secrets (never as source-code values):
+
+```bash
+npx wrangler secret put TELEGRAM_BOT_TOKEN
+npx wrangler secret put TELEGRAM_CHAT_ID
+```
+
+The scheduled news ingestion sends newly inserted official-source news items to the configured chat. Delivery attempts are recorded in `alert_delivery`. Without both secrets, the website news feed continues to work but Telegram delivery remains disabled.
+
+## Deploy and verify
+
+1. Install dependencies: `npm install`.
+2. Authenticate: `npx wrangler login`.
+3. Apply the additive migration to the existing D1 database as shown above.
+4. Deploy: `npm run deploy`.
+5. Verify `/api/health`, `/api/indicators`, `/api/surveillance`, `/api/news` and `/api/sync-status`.
+6. Verify the Cron Trigger in Cloudflare and inspect `/api/sync-status` after the next scheduled run.
+7. Check that each source has successful sync rows and recent observation periods before treating it as live.
+
+The repository changes alone do not apply D1 migrations, configure Telegram secrets, or deploy the Worker. Those steps require access to the Cloudflare account.
 
 ## Security
-No API keys or credentials are included in this package. Never commit Cloudflare tokens, passwords, or private keys.
+
+- Do not commit API tokens, bot tokens, passwords or private keys.
+- No unauthenticated manual synchronization endpoint is exposed.
+- Public API responses contain surveillance records and publication metadata only.
