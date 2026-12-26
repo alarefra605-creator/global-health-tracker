@@ -197,7 +197,7 @@ export async function saveSurveillance(env, source, sourceUrl, rows) {
   for (let i = 0; i < rows.length; i += 500) {
     const chunk = rows.slice(i, i + 500);
     const result = await env.DB.prepare(
-      \`INSERT INTO surveillance_records
+      `INSERT INTO surveillance_records
        (source,country,pathogen,indicator,period,value,unit,source_url,fetched_at)
        SELECT ?1,
          json_extract(j.value,'$[0]'), json_extract(j.value,'$[1]'),
@@ -210,7 +210,7 @@ export async function saveSurveillance(env, source, sourceUrl, rows) {
          source_url=excluded.source_url,fetched_at=excluded.fetched_at
        WHERE surveillance_records.value IS NOT excluded.value
           OR surveillance_records.unit IS NOT excluded.unit
-          OR surveillance_records.source_url IS NOT excluded.source_url\`
+          OR surveillance_records.source_url IS NOT excluded.source_url`
     ).bind(source, sourceUrl, now, JSON.stringify(chunk)).run();
     changed += Number(result.meta?.changes || 0);
   }
