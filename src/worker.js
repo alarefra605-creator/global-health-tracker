@@ -141,8 +141,9 @@ async function updateECDC(env) {
     if (col(name) < 0) throw new Error("ECDC dataset schema missing " + name);
   }
 
-  let latestPeriod = "";
+  let latestPeriod = "", skipHeader = true;
   for (const row of parseCSV(csvText)) {
+    if (skipHeader) { skipHeader = false; continue; }
     const period = String(row[col("yearweek")] || "");
     if (period && period > latestPeriod) latestPeriod = period;
   }
