@@ -96,6 +96,84 @@ footer{margin-top:10px;background:rgba(4,15,25,.25)}
 @media(max-width:620px){.shell{padding-inline:14px}.hero{padding:21px 17px;min-height:0;gap:16px}.hero h1{font-size:27px}.hero-meta{display:inline-block;margin-top:17px;min-width:0}.hero:after{width:220px;height:220px}.dashboard-nav .nav-live{display:none}.metric{min-height:119px;padding:13px}.metric-value{font-size:26px}.split{gap:10px}#worldMap{height:310px}.chart-wrap{height:255px}.sources-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.source-card{padding:13px}.source-card p{min-height:70px}}
 @media(max-width:390px){.sources-grid{grid-template-columns:1fr}.actions .btn{padding:8px}.brandname{font-size:11px}}
 
+
+/* Global Health Tracker — visual identity v3 */
+:root{
+ --bg:#07111f;--panel:#101f33;--panel2:#142a43;--line:#29435f;
+ --text:#f3f7ff;--muted:#9aacc4;--teal:#35d6c3;--blue:#5ca9ff;
+ --amber:#ffc46b;--red:#ff7188;--violet:#a78bfa;--lime:#a3e635;
+ --shadow:0 18px 48px rgba(0,0,0,.28)
+}
+body{
+ background:
+ radial-gradient(ellipse at 12% 4%,rgba(36,107,190,.18),transparent 28%),
+ radial-gradient(ellipse at 88% 12%,rgba(19,184,164,.14),transparent 27%),
+ linear-gradient(145deg,#07111f 0%,#09192b 48%,#071321 100%);
+ color:var(--text)
+}
+header{background:rgba(7,17,31,.88);border-bottom:1px solid rgba(111,157,202,.22);box-shadow:0 8px 30px rgba(0,0,0,.15)}
+.brandmark{background:linear-gradient(140deg,#19b8a5 0%,#2478ce 55%,#7256c9 100%);color:#fff;border:0;box-shadow:0 8px 24px rgba(37,151,190,.25)}
+.brandname span{background:linear-gradient(90deg,#45e0c7,#69b5ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.dashboard-nav{border-color:rgba(111,157,202,.17)}
+.dashboard-nav a{border:1px solid transparent}
+.dashboard-nav a:hover{background:rgba(58,135,202,.13);border-color:rgba(99,169,231,.22);color:#fff}
+.dashboard-nav .nav-live{color:#58e0ce}
+.nav-live:before{background:#43e3cb;box-shadow:0 0 12px #43e3cb}
+.btn{background:linear-gradient(135deg,#172b44,#102238);border-color:#385574}
+.btn:hover{background:#1c3a59;border-color:#65a6dc}
+.btn.primary{background:linear-gradient(110deg,#087f82,#176bc0 72%,#5750ad);border:1px solid rgba(112,211,232,.5);box-shadow:0 8px 22px rgba(15,128,164,.24)}
+.hero{
+ border:1px solid rgba(102,168,220,.34);
+ background:
+ radial-gradient(circle at 88% 10%,rgba(65,190,190,.2),transparent 26%),
+ radial-gradient(circle at 72% 100%,rgba(92,126,255,.16),transparent 35%),
+ linear-gradient(112deg,#102b48 0%,#10243c 52%,#102e3c 100%);
+ box-shadow:0 22px 55px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.04)
+}
+.hero:after{border-color:rgba(90,202,221,.18);box-shadow:0 0 0 35px rgba(82,160,225,.035),0 0 0 75px rgba(82,160,225,.025)}
+.eyebrow{color:#5ce0d0}
+.statusline{background:rgba(18,39,61,.72);border-color:rgba(103,158,205,.22)}
+.notice{background:linear-gradient(100deg,rgba(119,83,29,.2),rgba(72,57,37,.13));border-color:rgba(255,196,107,.38);color:#ffdfa8}
+.panel{background:linear-gradient(145deg,rgba(19,39,62,.98),rgba(12,27,45,.99));border-color:rgba(105,151,196,.24);box-shadow:0 12px 32px rgba(0,0,0,.2)}
+.metric{border-top:2px solid var(--metric-accent,#35d6c3);background:linear-gradient(145deg,rgba(22,45,70,.98),rgba(12,27,45,.99))}
+.metric:nth-child(1){--metric-accent:#39d6bd}
+.metric:nth-child(2){--metric-accent:#65aaff}
+.metric:nth-child(3){--metric-accent:#b18cff}
+.metric:nth-child(4){--metric-accent:#ffc46b}
+.metric:nth-child(1) .metric-icon{color:#55e5cf;background:rgba(53,214,195,.1);border-color:rgba(53,214,195,.35)}
+.metric:nth-child(2) .metric-icon{color:#78b8ff;background:rgba(92,169,255,.1);border-color:rgba(92,169,255,.35)}
+.metric:nth-child(3) .metric-icon{color:#c1a5ff;background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.35)}
+.metric:nth-child(4) .metric-icon{color:#ffd18a;background:rgba(255,196,107,.1);border-color:rgba(255,196,107,.35)}
+.metric-value{color:#f5f8ff;text-shadow:0 0 22px rgba(83,172,228,.12)}
+.metric-foot b{color:#d7eaff}
+.sectionhead h2{color:#f2f7ff}
+.sectionhead h2:before{content:"";display:inline-block;width:4px;height:17px;border-radius:4px;background:linear-gradient(180deg,#42ddc5,#579fff);margin-inline-end:10px;vertical-align:-3px}
+#worldMap{border-color:rgba(91,157,210,.32);box-shadow:inset 0 0 0 1px rgba(255,255,255,.025)}
+.mini-panel{background:linear-gradient(145deg,#142a43,#0e2035)}
+.legend-pin{box-shadow:0 0 12px currentColor}
+.legend-pin.blue{color:#65aaff}.legend-pin.gold{color:#ffc46b}
+.tag{background:rgba(27,153,132,.18);color:#79efdb;border:1px solid rgba(66,216,190,.23)}
+.tag.external{background:rgba(99,127,166,.14);color:#b7c9e2;border-color:rgba(128,158,194,.2)}
+.chart-panel{background:linear-gradient(145deg,#132a43,#0c1d31)}
+.chart-controls select{background:#102741;border-color:#385b7c}
+.table-panel{border-color:rgba(100,153,201,.28)}
+th{background:linear-gradient(90deg,#193653,#152e49);color:#b7cce5}
+td.value{color:#69e1cf}
+tbody tr:nth-child(even){background:rgba(74,117,163,.045)}
+tbody tr:hover{background:rgba(61,149,194,.13)}
+.source-card{background:linear-gradient(145deg,#142a43,#0d2035);border-color:rgba(105,151,196,.23)}
+.source-card:nth-child(3n+1){border-top:2px solid rgba(53,214,195,.75)}
+.source-card:nth-child(3n+2){border-top:2px solid rgba(92,169,255,.75)}
+.source-card:nth-child(3n){border-top:2px solid rgba(167,139,250,.75)}
+.source-card a{color:#77d9ed}
+footer{border-color:rgba(111,157,202,.18);background:rgba(5,14,26,.4)}
+a{color:#75d9e9}
+a:hover{color:#b2f5ff}
+@media(max-width:620px){
+ .hero{background:radial-gradient(circle at 95% 0,rgba(65,190,190,.18),transparent 36%),linear-gradient(130deg,#102b48,#10243c 70%,#102e3c)}
+ .metric:nth-child(1),.metric:nth-child(2),.metric:nth-child(3),.metric:nth-child(4){border-top-width:2px}
+}
+
 </style>
 </head>
 <body>
