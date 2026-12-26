@@ -65,6 +65,7 @@ async function runScheduledSync(env) {
   await runSource(env, "WHO Disease Outbreak News", () => updateNewsFeed(env, WHO_DON_RSS, "WHO"));
   await runSource(env, "ECDC News", () => updateNewsFeed(env, ECDC_NEWS_RSS, "ECDC"));
   await runSource(env, "ECDC Epidemiological Updates", () => updateNewsFeed(env, ECDC_EPI_RSS, "ECDC Epidemiological Updates"));
+  await retryPendingTelegram(env);
 }
 
 async function runSource(env, source, operation) {
@@ -186,10 +187,7 @@ async function updateNewsFeed(env, feedUrl, source) {
       `INSERT INTO health_news (source,title,url,summary,published_at,verification_status,fetched_at)
        VALUES (?,?,?,?,?,'official_source',?) ON CONFLICT(url) DO NOTHING`
     ).bind(source,title.slice(0,500),link,stripHTML(description).slice(0,1200),publishedAt,new Date().toISOString()).run();
-    if (result.meta?.changes) {
-      inserted += 1;
-      await sendTelegramIfConfigured(env, source, title, link);
-    }
+    if (result.meta?.changes) inserted += 1;
   }
   return inserted;
 }
@@ -209,8 +207,27 @@ async function sendTelegramIfConfigured(env, source, title, link) {
   }
   const news = await env.DB.prepare("SELECT id FROM health_news WHERE url=?").bind(link).first();
   if (news?.id) {
-    await env.DB.prepare("INSERT OR IGNORE INTO alert_delivery (news_id,channel,delivered_at,status,detail) VALUES (?,?,?,?,?)")
-      .bind(news.id,"telegram",new Date().toISOString(),response.ok && result.ok ? "sent" : "failed",response.ok ? "Telegram API response" : "HTTP "+response.status).run();
+    await env.DB.prepare(
+      `INSERT INTO alert_delivery (news_id,channel,delivered_at,status,detail) VALUES (?,?,?,?,?)
+       ON CONFLICT(news_id,channel) DO UPDATE SET
+       delivered_at=excluded.delivered_at,status=excluded.status,detail=excluded.detail`
+    ).bind(news.id,"telegram",new Date().toISOString(),response.ok && result.ok ? "sent" : "failed",
+      response.ok ? "Telegram API response" : "HTTP "+response.status).run();
+  }
+}
+
+async function retryPendingTelegram(env) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return;
+  const pending = await env.DB.prepare(
+    `SELECT n.source,n.title,n.url
+     FROM health_news n
+     LEFT JOIN alert_delivery a ON a.news_id=n.id AND a.channel='telegram'
+     WHERE a.id IS NULL OR (a.status!='sent' AND julianday(a.delivered_at)<=julianday('now','-6 hours'))
+     ORDER BY COALESCE(n.published_at,n.fetched_at) DESC
+     LIMIT 10`
+  ).all();
+  for (const item of pending.results || []) {
+    await sendTelegramIfConfigured(env,item.source,item.title,item.url);
   }
 }
 
