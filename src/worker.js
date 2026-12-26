@@ -2,7 +2,8 @@ const CDC_URL = "https://data.cdc.gov/resource/seuz-s2cv.json?$select=week_end,p
 const WHO_FLUNET_URL = "https://xmart-api-public.who.int/FLUMART/VIW_FNT?$format=csv&$filter=ISO_YEAR%20ge%202025";
 const ECDC_URL = "https://raw.githubusercontent.com/EU-ECDC/Respiratory_viruses_weekly_data/main/data/sentinelTestsDetectionsPositivity.csv";
 const WHO_DON_RSS = "https://www.who.int/feeds/entity/csr/don/en/rss.xml";
-const ECDC_NEWS_RSS = "https://www.ecdc.europa.eu/en/news-events/rss.xml";
+const ECDC_NEWS_RSS = "https://www.ecdc.europa.eu/en/taxonomy/term/1307/feed";
+const ECDC_EPI_RSS = "https://www.ecdc.europa.eu/en/taxonomy/term/1310/feed";
 
 export default {
   async fetch(request, env) {
@@ -63,6 +64,7 @@ async function runScheduledSync(env) {
   await runSource(env, "ECDC ERVISS", () => updateECDC(env));
   await runSource(env, "WHO Disease Outbreak News", () => updateNewsFeed(env, WHO_DON_RSS, "WHO"));
   await runSource(env, "ECDC News", () => updateNewsFeed(env, ECDC_NEWS_RSS, "ECDC"));
+  await runSource(env, "ECDC Epidemiological Updates", () => updateNewsFeed(env, ECDC_EPI_RSS, "ECDC Epidemiological Updates"));
 }
 
 async function runSource(env, source, operation) {
