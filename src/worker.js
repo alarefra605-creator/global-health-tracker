@@ -99,65 +99,56 @@ async function updateCDC(env) {
 async function updateWHOFluNet(env) {
   const response = await fetch(WHO_FLUNET_URL, { headers: { Accept: "text/csv" } });
   if (!response.ok) throw new Error("WHO FluNet HTTP " + response.status);
-  const csv = await response.text();
-  const parsed = parseCSV(csv);
-  if (parsed.length < 2) throw new Error("WHO FluNet returned no data rows");
-  const headers = parsed[0].map(x => x.trim().toUpperCase());
-  const col = name => headers.indexOf(name);
-  const required = ["COUNTRY_AREA_TERRITORY","ISO_WEEKSTARTDATE","ISO_YEAR","ISO_WEEK","INF_ALL","SPEC_PROCESSED_NB"];
-  for (const name of required) if (col(name) < 0) throw new Error("WHO FluNet schema missing " + name);
-  const now = new Date().toISOString(), stmts = [];
-  for (const row of parsed.slice(1)) {
-    const country = row[col("COUNTRY_AREA_TERRITORY")];
-    const start = row[col("ISO_WEEKSTARTDATE")];
-    const positive = Number(row[col("INF_ALL")]);
-    const specimens = Number(row[col("SPEC_PROCESSED_NB")]);
+  const iterator = parseCSV(await response.text()), first = iterator.next();
+  if (first.done) throw new Error("WHO FluNet returned no header");
+  const headers = first.value.map(x => x.trim().toUpperCase()), col = name => headers.indexOf(name);
+  for (const name of ["COUNTRY_AREA_TERRITORY","ISO_WEEKSTARTDATE","ISO_YEAR","ISO_WEEK","INF_ALL","SPEC_PROCESSED_NB"]) {
+    if (col(name) < 0) throw new Error("WHO FluNet schema missing " + name);
+  }
+  const now = new Date().toISOString(); let batch = [], count = 0;
+  for (const row of iterator) {
+    const country = row[col("COUNTRY_AREA_TERRITORY")], start = row[col("ISO_WEEKSTARTDATE")];
+    const positive = Number(row[col("INF_ALL")]), specimens = Number(row[col("SPEC_PROCESSED_NB")]);
     if (!country || !start || !Number.isFinite(positive) || !Number.isFinite(specimens)) continue;
     const week = String(start).slice(0,10);
-    stmts.push(surveillanceInsert(env,"WHO FluNet",country,"Influenza","detections",week,positive,"specimens", "https://www.who.int/tools/flunet",now));
-    if (specimens > 0) {
-      stmts.push(surveillanceInsert(env,"WHO FluNet",country,"Influenza","specimens_processed",week,specimens,"specimens","https://www.who.int/tools/flunet",now));
-    }
+    batch.push(surveillanceInsert(env,"WHO FluNet",country,"Influenza","detections",week,positive,"specimens","https://www.who.int/tools/flunet",now));
+    if (specimens > 0) batch.push(surveillanceInsert(env,"WHO FluNet",country,"Influenza","specimens_processed",week,specimens,"specimens","https://www.who.int/tools/flunet",now));
     const negativeIndex = col("INF_NEGATIVE");
     if (negativeIndex >= 0) {
-      const negative = Number(row[negativeIndex]);
-      const denominator = positive + negative;
-      if (Number.isFinite(negative) && denominator > 0) {
-        stmts.push(surveillanceInsert(env,"WHO FluNet",country,"Influenza","positivity",week,
-          Number((positive / denominator * 100).toFixed(3)),"percent","https://www.who.int/tools/flunet",now));
-      }
+      const negative = Number(row[negativeIndex]), denominator = positive + negative;
+      if (Number.isFinite(negative) && denominator > 0) batch.push(surveillanceInsert(env,"WHO FluNet",country,"Influenza","positivity",week,
+        Number((positive / denominator * 100).toFixed(3)),"percent","https://www.who.int/tools/flunet",now));
     }
+    if (batch.length >= 80) { count += batch.length; await env.DB.batch(batch); batch = []; }
   }
-  await runBatches(env, stmts);
-  return stmts.length;
+  if (batch.length) { count += batch.length; await env.DB.batch(batch); }
+  return count;
 }
 
 async function updateECDC(env) {
   const response = await fetch(ECDC_URL, { headers: { Accept: "text/csv" } });
   if (!response.ok) throw new Error("ECDC dataset HTTP " + response.status);
-  const parsed = parseCSV(await response.text());
-  if (parsed.length < 2) throw new Error("ECDC dataset returned no data rows");
-  const headers = parsed[0].map(x => x.trim().toLowerCase());
-  const col = name => headers.indexOf(name);
+  const iterator = parseCSV(await response.text()), first = iterator.next();
+  if (first.done) throw new Error("ECDC dataset returned no header");
+  const headers = first.value.map(x => x.trim().toLowerCase()), col = name => headers.indexOf(name);
   for (const name of ["countryname","yearweek","pathogen","indicator","value"]) {
     if (col(name) < 0) throw new Error("ECDC dataset schema missing " + name);
   }
-  const minYear = new Date().getUTCFullYear() - 2;
-  const now = new Date().toISOString(), stmts = [];
-  for (const row of parsed.slice(1)) {
+  const minYear = new Date().getUTCFullYear() - 2, now = new Date().toISOString();
+  let batch = [], count = 0;
+  for (const row of iterator) {
     const period = row[col("yearweek")], country = row[col("countryname")];
-    const year = Number(String(period || "").slice(0,4));
-    const indicator = String(row[col("indicator")] || "").toLowerCase();
+    const year = Number(String(period || "").slice(0,4)), indicator = String(row[col("indicator")] || "").toLowerCase();
     const value = Number(row[col("value")]);
     if (!country || !period || !Number.isFinite(year) || year < minYear || !Number.isFinite(value)) continue;
     if (!["positivity","detections","tests"].includes(indicator)) continue;
-    const pathogen = row[col("pathogen")] || "Unknown";
-    const unit = indicator === "positivity" ? "percent" : "tests_or_detections";
-    stmts.push(surveillanceInsert(env,"ECDC ERVISS",country,pathogen,indicator,period,value,unit,
+    const pathogen = row[col("pathogen")] || "Unknown", unit = indicator === "positivity" ? "percent" : "tests_or_detections";
+    batch.push(surveillanceInsert(env,"ECDC ERVISS",country,pathogen,indicator,period,value,unit,
       "https://github.com/EU-ECDC/Respiratory_viruses_weekly_data",now));
+    if (batch.length >= 80) { count += batch.length; await env.DB.batch(batch); batch = []; }
   }
-  await runBatches(env, stmts);
-  return stmts.length;
+  if (batch.length) { count += batch.length; await env.DB.batch(batch); }
+  return count;
 }
 
 function surveillanceInsert(env,source,country,pathogen,indicator,period,value,unit,sourceUrl,fetchedAt) {
@@ -225,23 +216,23 @@ function decodeXML(value) {
 }
 function stripHTML(value) { return decodeXML(String(value||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim()); }
 
-function parseCSV(text) {
-  text=text.replace(/^\\uFEFF/,"");
-  const rows=[]; let row=[], field="", quoted=false;
-  for(let i=0;i<text.length;i++){
-    const c=text[i];
-    if(quoted){
-      if(c==='"' && text[i+1]==='"'){field+='"';i++}
-      else if(c==='"') quoted=false;
-      else field+=c;
-    } else if(c==='"') quoted=true;
-    else if(c===","){row.push(field);field=""}
-    else if(c==="\n"){row.push(field.replace(/\r$/,""));rows.push(row);row=[];field=""}
-    else field+=c;
+function* parseCSV(text) {
+  text = text.replace(/^\\uFEFF/, "");
+  let row = [], field = "", quoted = false;
+  for (let i=0;i<text.length;i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i+1] === '"') { field += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n") { row.push(field.replace(/\r$/,"")); yield row; row = []; field = ""; }
+    else field += c;
   }
-  if(field.length||row.length){row.push(field.replace(/\r$/,""));rows.push(row)}
-  return rows;
+  if (field.length || row.length) { row.push(field.replace(/\r$/,"")); yield row; }
 }
+
 function json(data,status=200) {
   return new Response(JSON.stringify(data), {
     status, headers: { "content-type":"application/json; charset=utf-8","cache-control":"no-store","access-control-allow-origin":"*" }
