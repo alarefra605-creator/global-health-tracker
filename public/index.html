@@ -311,6 +311,26 @@ function initChart(){
  updateChart();
 }
 
+async function loadNews(){
+ const list=$("newsList");
+ try{
+  const response=await fetch("/api/news?limit=30",{cache:"no-store"});
+  if(!response.ok)throw new Error("API "+response.status);
+  const payload=await response.json(),items=payload.data||[];
+  list.replaceChildren();
+  if(!items.length){const p=document.createElement("p");p.className="empty";p.textContent=tr("noNews");list.appendChild(p);return}
+  items.forEach(item=>{
+   const article=document.createElement("article");article.className="news-item";
+   const heading=document.createElement("h3"),link=document.createElement("a");
+   link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=item.title;heading.appendChild(link);
+   const summary=document.createElement("p");summary.textContent=item.summary||"";
+   const meta=document.createElement("div");meta.className="news-meta";
+   const source=document.createElement("span");source.textContent=item.source+" · "+tr("officialSource");
+   const date=document.createElement("span");date.textContent=item.published_at?new Date(item.published_at).toLocaleString(lang==="ar"?"ar-EG":"en-US"):"";
+   meta.append(source,date);article.append(heading,summary,meta);list.appendChild(article);
+  });
+ }catch(error){list.textContent=tr("noNews")}
+}
 async function loadSurveillance(){
  try{
   const response=await fetch("/api/surveillance?source=ECDC%20ERVISS&limit=2000",{cache:"no-store"});
@@ -401,7 +421,7 @@ async function loadData(){
 $("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";applyLanguage()});
 $("refreshBtn").addEventListener("click",loadData);
 $("pathogenSelect").addEventListener("change",updateChart);
-applyLanguage();initMap();initChart();initSurveillanceMap();loadData();loadSurveillance();$("surveillancePathogen").addEventListener("change",renderSurveillanceMap);
+applyLanguage();initMap();initChart();initSurveillanceMap();loadData();loadSurveillance();loadNews();$("surveillancePathogen").addEventListener("change",renderSurveillanceMap);
 </script>
 </body>
 </html>
