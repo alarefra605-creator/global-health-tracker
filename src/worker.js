@@ -250,7 +250,7 @@ async function runBatches(env, statements) {
 }
 
 export function parseNewsFeed(xmlText) {
-  const blocks = [...xmlText.matchAll(/<(?:item|entry)\\b[^>]*>([\\s\\S]*?)<\\/(?:item|entry)>/gi)].slice(0, 100);
+  const blocks = [...xmlText.matchAll(/<(?:item|entry)\b[^>]*>([\s\S]*?)<\/(?:item|entry)>/gi)].slice(0, 100);
   return blocks.map(match => {
     const item = match[1];
     const title = xmlTag(item, "title");
@@ -266,11 +266,11 @@ export function parseNewsFeed(xmlText) {
       summary: stripHTML(description).slice(0, 1200),
       publishedAt: date && Number.isFinite(date.getTime()) ? date.toISOString() : null
     };
-  }).filter(item => item.title && /^https:\\/\\//i.test(item.url));
+  }).filter(item => item.title && /^https:\/\//i.test(item.url));
 }
 
 function atomLink(xml) {
-  const match = xml.match(/<(?:[\\w.-]+:)?link\\b[^>]*\\bhref=["']([^"']+)["'][^>]*\\/?\\s*>/i);
+  const match = xml.match(/<(?:[\w.-]+:)?link\b[^>]*\bhref=["']([^"']+)["'][^>]*\/?\s*>/i);
   return match ? decodeXML(match[1].trim()) : "";
 }
 
