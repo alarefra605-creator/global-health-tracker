@@ -204,7 +204,7 @@ export async function saveSurveillance(env, source, sourceUrl, rows) {
          json_extract(j.value,'$[2]'), json_extract(j.value,'$[3]'),
          json_extract(j.value,'$[4]'), json_extract(j.value,'$[5]'),
          ?2, ?3
-       FROM json_each(?4) AS j
+       FROM json_each(?4) AS j WHERE true
        ON CONFLICT(source,country,pathogen,indicator,period)
        DO UPDATE SET value=excluded.value,unit=excluded.unit,
          source_url=excluded.source_url,fetched_at=excluded.fetched_at
