@@ -118,6 +118,15 @@ async function updateWHOFluNet(env) {
     if (specimens > 0) {
       stmts.push(surveillanceInsert(env,"WHO FluNet",country,"Influenza","specimens_processed",week,specimens,"specimens","https://www.who.int/tools/flunet",now));
     }
+    const negativeIndex = col("INF_NEGATIVE");
+    if (negativeIndex >= 0) {
+      const negative = Number(row[negativeIndex]);
+      const denominator = positive + negative;
+      if (Number.isFinite(negative) && denominator > 0) {
+        stmts.push(surveillanceInsert(env,"WHO FluNet",country,"Influenza","positivity",week,
+          Number((positive / denominator * 100).toFixed(3)),"percent","https://www.who.int/tools/flunet",now));
+      }
+    }
   }
   await runBatches(env, stmts);
   return stmts.length;
@@ -217,6 +226,7 @@ function decodeXML(value) {
 function stripHTML(value) { return decodeXML(String(value||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim()); }
 
 function parseCSV(text) {
+  text=text.replace(/^\\uFEFF/,"");
   const rows=[]; let row=[], field="", quoted=false;
   for(let i=0;i<text.length;i++){
     const c=text[i];
