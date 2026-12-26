@@ -1,73 +1,174 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Global Health Tracker - متابعة مؤشرات الأمراض والفيروسات من مصادر صحية رسمية">
-<title>Global Health Tracker</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071522">
+<meta name="description" content="Global Health Tracker — official infectious disease and respiratory surveillance indicators.">
+<title>Global Health Tracker | Health Intelligence</title>
+<link rel="preconnect" href="https://unpkg.com">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
-:root{color-scheme:dark;--bg:#08121d;--panel:#101f2d;--line:#22384a;--text:#eaf2f8;--muted:#9bb0c2;--accent:#36c6b0;--warn:#f2bd61}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#123044 0,transparent 35%),var(--bg);color:var(--text);font-family:system-ui,Tahoma,Arial,sans-serif}
-header{padding:26px max(18px,calc((100% - 1180px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.brand{font-size:clamp(20px,3vw,30px);font-weight:800}.brand span{color:var(--accent)}.sub{color:var(--muted);font-size:13px;margin-top:5px}
-button,select{background:#183247;color:var(--text);border:1px solid #31536b;border-radius:10px;padding:10px 14px;font:inherit}
-main{max-width:1180px;margin:26px auto;padding:0 18px}.notice{border:1px solid #6d572f;background:#332817;color:#ffe1a8;padding:13px 15px;border-radius:12px;line-height:1.7;margin-bottom:20px}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{background:linear-gradient(145deg,#132638,#0e1b28);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
-.kicker{color:var(--muted);font-size:13px}.value{font-size:27px;font-weight:800;margin:8px 0}.small{font-size:12px;color:var(--muted);line-height:1.6}
-h2{font-size:19px;margin:28px 0 12px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;padding:12px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
-.status{display:inline-block;border-radius:30px;padding:4px 9px;background:#173b38;color:#80e1cf;font-size:12px}.empty{text-align:center;color:var(--muted);padding:26px}
-footer{max-width:1180px;margin:36px auto;padding:18px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
-a{color:#75d9ce}.ltr{direction:ltr;unicode-bidi:embed}
-@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.grid{grid-template-columns:1fr}.value{font-size:24px}header{align-items:flex-start}}
+:root{color-scheme:dark;--bg:#071522;--panel:#0d2030;--panel2:#10283a;--line:#1d3b50;--text:#eaf4fa;--muted:#91aabd;--teal:#39c9b5;--blue:#5ba8df;--amber:#e6b968;--red:#e27b7b;--shadow:0 16px 40px #020a1270}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 82% -12%,#17445a 0,transparent 34%),linear-gradient(180deg,#081a29,#071522 46%);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.55}
+a{color:#78d9d0;text-decoration:none}a:hover{color:#b4fff1}button{font:inherit;cursor:pointer}.shell{max-width:1440px;margin:auto;padding:0 26px}
+header{border-bottom:1px solid #234155;background:#081927eF;position:sticky;top:0;z-index:500;backdrop-filter:blur(16px)}
+.topbar{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:13px}.brandmark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#1c6b78,#17435c);color:#b8fff1;font-size:22px;border:1px solid #3b8c91}.brandname{font-size:17px;font-weight:850;letter-spacing:.06em}.brandname span{color:var(--teal)}.brandtag{font-size:11px;color:var(--muted);margin-top:1px}
+.actions{display:flex;align-items:center;gap:9px}.btn{border:1px solid #31546b;background:#122c40;color:var(--text);padding:9px 13px;border-radius:10px;font-size:12px;font-weight:650;transition:.2s}.btn:hover{background:#19415a;border-color:#4e829a}.btn.primary{background:#12645f;border-color:#268e84}.btn:disabled{opacity:.55;cursor:wait}
+main{padding:28px 0 48px}.eyebrow{font-size:11px;color:var(--teal);font-weight:800;letter-spacing:.13em;text-transform:uppercase}.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:25px;margin:10px 0 24px}.hero h1{font-size:clamp(27px,3.7vw,43px);line-height:1.15;margin:7px 0 10px;letter-spacing:-.035em}.hero p{color:var(--muted);max-width:720px;margin:0;font-size:14px}.hero-meta{text-align:end;min-width:185px;color:var(--muted);font-size:11px}.hero-meta strong{display:block;color:var(--text);font-size:13px;margin-top:5px}
+.statusline{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin:16px 0 20px}.dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px #e6b96818}.dot.ok{background:var(--teal);box-shadow:0 0 0 4px #39c9b518}.dot.bad{background:var(--red);box-shadow:0 0 0 4px #e27b7b18}
+.notice{border:1px solid #6d572f;background:#2a2419;color:#f1d9a7;padding:12px 15px;border-radius:12px;font-size:12px;margin-bottom:20px}.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:30px 0 13px}.sectionhead h2{font-size:17px;margin:0;font-weight:780}.sectionhead p{margin:3px 0 0;color:var(--muted);font-size:11px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.panel{background:linear-gradient(145deg,#102638,#0b1c2a);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);min-width:0}.metric{padding:17px 18px;position:relative;overflow:hidden}.metric:after{content:"";position:absolute;inset-inline-end:-25px;top:-32px;width:100px;height:100px;border-radius:50%;background:#39c9b510}.metric-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:12px}.metric-icon{width:30px;height:30px;border:1px solid #31566a;border-radius:9px;display:grid;place-items:center;color:var(--teal);font-size:14px}.metric-value{font-size:30px;font-weight:820;letter-spacing:-.04em;margin:11px 0 3px;direction:ltr;text-align:start}.metric-foot{font-size:10px;color:var(--muted);min-height:18px}.metric-foot b{color:#c9e5ee;font-weight:650}.subtle{color:var(--muted)}
+.split{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.8fr);gap:14px}.map-panel{padding:16px}.panel-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}.panel-title h3{font-size:14px;margin:0}.panel-title span{font-size:10px;color:var(--muted)}#worldMap{height:360px;border-radius:11px;overflow:hidden;background:#0a1b29;border:1px solid #244357}.mapnote{font-size:10px;color:var(--muted);margin:10px 2px 0}.leaflet-container{background:#0a1b29;font:inherit}.leaflet-control-attribution{font-size:9px!important;background:#071522d9!important;color:#a9bfcb!important}.leaflet-control-attribution a{color:#77cfc5!important}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#10283a;color:#eaf4fa}.leaflet-popup-content{font-size:12px}
+.side-stack{display:grid;gap:13px;align-content:start}.mini-panel{padding:16px}.mini-panel h3{font-size:13px;margin:0 0 12px}.legend{display:grid;gap:10px}.legend-item{display:flex;gap:9px;align-items:flex-start;font-size:11px;color:var(--muted)}.legend-pin{width:9px;height:9px;border-radius:50%;background:var(--teal);margin-top:5px;flex:none}.legend-pin.blue{background:var(--blue)}.legend-pin.gold{background:var(--amber)}.source-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #1c394b;font-size:11px}.source-row:first-of-type{border-top:0}.source-name{font-weight:700}.tag{font-size:9px;padding:3px 7px;border-radius:30px;background:#173c39;color:#8ee2d4;white-space:nowrap}.tag.external{background:#293444;color:#b3c4d1}
+.chart-panel{padding:16px}.chart-wrap{height:280px;position:relative}.chart-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.chart-controls select{background:#10283a;border:1px solid #31546b;border-radius:8px;color:var(--text);padding:7px 10px;font:inherit;font-size:11px}
+.table-panel{overflow:hidden}.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse;min-width:620px;font-size:11px}th,td{text-align:start;padding:12px 15px;border-bottom:1px solid #1b394c;white-space:nowrap}th{font-size:10px;color:var(--muted);font-weight:700;background:#10283a}tbody tr:hover{background:#153044}td.value{direction:ltr;text-align:start;font-weight:750;color:#a9f0e5}.empty{text-align:center!important;padding:28px;color:var(--muted)}
+.sources-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.source-card{padding:15px}.source-card h3{font-size:13px;margin:0 0 5px}.source-card p{font-size:10px;color:var(--muted);min-height:32px;margin:0 0 10px}.source-card .source-meta{font-size:9px;color:var(--muted);margin-bottom:8px}
+footer{border-top:1px solid #1d394c;padding:20px 0 28px;color:var(--muted);font-size:10px}.footerline{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+[dir=ltr] .hero-meta{text-align:start}[dir=ltr] th,[dir=ltr] td{text-align:left}[dir=ltr] .metric-value{text-align:left}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}.side-stack{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.shell{padding:0 14px}.topbar{min-height:68px}.brandtag{display:none}.brandname{font-size:13px}.brandmark{width:36px;height:36px}.actions{gap:6px}.btn{padding:8px 9px;font-size:10px}.hero{display:block}.hero-meta{text-align:start;margin-top:15px}.hero h1{font-size:29px}.grid{gap:9px}.metric{padding:13px}.metric-value{font-size:24px}.sectionhead{margin-top:24px}.side-stack{grid-template-columns:1fr}#worldMap{height:300px}.sources-grid{grid-template-columns:1fr}.chart-wrap{height:245px}}
 </style>
 </head>
 <body>
-<header>
- <div><div class="brand">GLOBAL <span>HEALTH</span> TRACKER</div><div class="sub" data-i18n="tag">منصة متابعة المؤشرات الصحية والأمراض حول العالم</div></div>
- <div><button id="langBtn">English</button> <button id="refreshBtn" data-i18n="refresh">تحديث البيانات</button></div>
-</header>
-<main>
- <div class="notice" data-i18n="disclaimer">تنبيه: البيانات المعروضة مؤشرات ترصدية وليست عددًا كاملًا للمصابين. قد تختلف دورية النشر والتغطية الجغرافية حسب المصدر.</div>
- <div class="toolbar"><div><b data-i18n="overview">نظرة عامة</b><div class="small" id="updated">جارٍ تحميل حالة البيانات...</div></div><span class="status" id="connection">...</span></div>
+<header><div class="shell topbar">
+ <div class="brand"><div class="brandmark">✚</div><div><div class="brandname">GLOBAL <span>HEALTH</span> TRACKER</div><div class="brandtag" data-i18n="brandTag">منصة رصد المؤشرات الصحية العالمية</div></div></div>
+ <div class="actions"><button class="btn" id="langBtn">English</button><button class="btn primary" id="refreshBtn" data-i18n="refresh">تحديث البيانات</button></div>
+</div></header>
+<main class="shell">
+ <div class="eyebrow" data-i18n="eyebrow">GLOBAL HEALTH INTELLIGENCE</div>
+ <section class="hero"><div><h1 data-i18n="headline">رصد صحي عالمي، بمصادر موثوقة</h1><p data-i18n="intro">متابعة مؤشرات الأمراض المعدية والفيروسات التنفسية من قواعد البيانات والجهات الصحية الرسمية، مع توضيح نطاق كل مصدر وحدود بياناته.</p></div><div class="hero-meta"><span data-i18n="lastUpdate">آخر تحديث مسجل</span><strong id="updatedAt">—</strong></div></section>
+ <div class="statusline"><span class="dot" id="statusDot"></span><span id="connectionText" data-i18n="connecting">جارٍ الاتصال بالخادم...</span><span>·</span><span data-i18n="apiLabel">واجهة البيانات</span><b dir="ltr">/api/indicators</b></div>
+ <div class="notice" data-i18n="notice">تنبيه منهجي: مؤشرات إيجابية الاختبارات تعكس نتائج شبكة مختبرات الترصد، ولا تمثل إجمالي الإصابات أو انتشار المرض بين جميع السكان. البيانات الأمريكية المعروضة ليست تقديرًا عالميًا.</div>
+ <div class="sectionhead"><div><h2 data-i18n="indicatorsTitle">مؤشرات الترصد التنفسي</h2><p data-i18n="indicatorsSub">أحدث قراءة متاحة في قاعدة البيانات المتصلة</p></div><span class="subtle" id="recordCount">—</span></div>
  <section class="grid">
-  <div class="card"><div class="kicker" data-i18n="flu">الإنفلونزا</div><div class="value" id="fluValue">—</div><div class="small" id="fluMeta">CDC · الولايات المتحدة</div></div>
-  <div class="card"><div class="kicker">COVID-19</div><div class="value" id="covidValue">—</div><div class="small" id="covidMeta">CDC · الولايات المتحدة</div></div>
-  <div class="card"><div class="kicker">RSV</div><div class="value" id="rsvValue">—</div><div class="small" id="rsvMeta">CDC · الولايات المتحدة</div></div>
-  <div class="card"><div class="kicker" data-i18n="tracked">أمراض قيد التغطية</div><div class="value">10+</div><div class="small" data-i18n="coverage">التغطية تختلف حسب توفر المصدر</div></div>
+  <article class="panel metric"><div class="metric-top"><span data-i18n="influenza">الإنفلونزا</span><span class="metric-icon">✳</span></div><div class="metric-value" id="fluValue">—</div><div class="metric-foot" id="fluMeta">CDC · —</div></article>
+  <article class="panel metric"><div class="metric-top"><span>COVID-19</span><span class="metric-icon">⌁</span></div><div class="metric-value" id="covidValue">—</div><div class="metric-foot" id="covidMeta">CDC · —</div></article>
+  <article class="panel metric"><div class="metric-top"><span>RSV</span><span class="metric-icon">◌</span></div><div class="metric-value" id="rsvValue">—</div><div class="metric-foot" id="rsvMeta">CDC · —</div></article>
+  <article class="panel metric"><div class="metric-top"><span data-i18n="recordsMetric">سجلات المصدر المخزنة</span><span class="metric-icon">▤</span></div><div class="metric-value" id="totalRecords">—</div><div class="metric-foot" data-i18n="recordsFoot">عدد السجلات المعادة من API، وليس عدد الإصابات</div></article>
  </section>
- <h2 data-i18n="tableTitle">أحدث المؤشرات المتاحة</h2>
- <div class="card" style="overflow:auto">
-  <table><thead><tr><th data-i18n="disease">المرض / العامل الممرض</th><th data-i18n="metric">المؤشر</th><th data-i18n="period">الفترة</th><th data-i18n="source">المصدر والنطاق</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">...</td></tr></tbody></table>
- </div>
- <h2 data-i18n="sourcesTitle">المصادر الرسمية</h2>
- <div class="grid">
-  <div class="card"><b>WHO FluNet</b><p class="small">رصد فيروسات الإنفلونزا عالميًا</p><a href="https://www.who.int/tools/flunet" target="_blank" rel="noopener">فتح المصدر</a></div>
-  <div class="card"><b>WHO RespiMart</b><p class="small">بيانات الإنفلونزا وRSV وSARS-CoV-2</p><a href="https://www.who.int/tools/respimart" target="_blank" rel="noopener">فتح المصدر</a></div>
-  <div class="card"><b>ECDC ERVISS</b><p class="small">مراقبة الأمراض التنفسية في أوروبا</p><a href="https://erviss.org/" target="_blank" rel="noopener">فتح المصدر</a></div>
-  <div class="card"><b>CDC Respiratory Data</b><p class="small">مؤشرات الترصد الأمريكية</p><a href="https://www.cdc.gov/respiratory-viruses/data/" target="_blank" rel="noopener">فتح المصدر</a></div>
- </div>
+ <div class="sectionhead"><div><h2 data-i18n="mapTitle">الخريطة المرجعية للمؤسسات الصحية</h2><p data-i18n="mapSub">مواقع المؤسسات فقط — لا تعرض مواقع الإصابات أو التفشيات</p></div></div>
+ <section class="split">
+  <article class="panel map-panel"><div class="panel-title"><h3 data-i18n="mapPanelTitle">المؤسسات الصحية المرجعية</h3><span data-i18n="mapAttribution">OpenStreetMap · Leaflet</span></div><div id="worldMap" aria-label="Map of reference health institutions"></div><p class="mapnote" data-i18n="mapNote">العلامات تمثل مواقع مقار المؤسسات، وليست مؤشرات جغرافية للعدوى. الخريطة © OpenStreetMap contributors.</p></article>
+  <div class="side-stack">
+   <article class="panel mini-panel"><h3 data-i18n="legendTitle">دليل الخريطة</h3><div class="legend"><div class="legend-item"><span class="legend-pin"></span><span data-i18n="whoLegend">WHO — جنيف، سويسرا</span></div><div class="legend-item"><span class="legend-pin blue"></span><span data-i18n="cdcLegend">CDC — أتلانتا، الولايات المتحدة</span></div><div class="legend-item"><span class="legend-pin gold"></span><span data-i18n="ecdcLegend">ECDC — ستوكهولم، السويد</span></div></div></article>
+   <article class="panel mini-panel"><h3 data-i18n="connectivityTitle">حالة اتصال المصادر</h3>
+    <div class="source-row"><span class="source-name">CDC · Respiratory dataset</span><span class="tag" id="cdcStatus">—</span></div>
+    <div class="source-row"><span class="source-name">WHO · FluNet / RespiMart</span><span class="tag external" data-i18n="external">رابط خارجي</span></div>
+    <div class="source-row"><span class="source-name">ECDC · ERVISS</span><span class="tag external" data-i18n="external">رابط خارجي</span></div>
+   </article>
+  </div>
+ </section>
+ <div class="sectionhead"><div><h2 data-i18n="trendTitle">الاتجاهات الزمنية</h2><p data-i18n="trendSub">رسم من السجلات الفعلية التي يعيدها API فقط</p></div><div class="chart-controls"><select id="pathogenSelect" aria-label="Pathogen"><option value="Influenza">Influenza</option><option value="COVID-19">COVID-19</option><option value="RSV">RSV</option></select></div></div>
+ <article class="panel chart-panel"><div class="chart-wrap"><canvas id="trendChart"></canvas></div><p class="mapnote" data-i18n="chartNote">القيم كما وردت من المصدر بوحدة النسبة المئوية. لا يتم استكمال الفترات المفقودة أو إنشاء قيم تقديرية.</p></article>
+ <div class="sectionhead"><div><h2 data-i18n="tableTitle">سجل المؤشرات</h2><p data-i18n="tableSub">البيانات المستلمة من CDC والمخزنة في D1</p></div></div>
+ <section class="panel table-panel"><div class="table-scroll"><table><thead><tr><th data-i18n="thPathogen">العامل الممرض</th><th data-i18n="thMetric">المؤشر</th><th data-i18n="thValue">القيمة</th><th data-i18n="thPeriod">الفترة</th><th data-i18n="thSource">المصدر / النطاق</th><th data-i18n="thFetched">وقت الجلب</th></tr></thead><tbody id="dataRows"><tr><td colspan="6" class="empty">—</td></tr></tbody></table></div></section>
+ <div class="sectionhead"><div><h2 data-i18n="sourcesTitle">المصادر الرسمية</h2><p data-i18n="sourcesSub">تمييز واضح بين البيانات المتصلة وروابط الجهات الخارجية</p></div></div>
+ <section class="sources-grid">
+  <article class="panel source-card"><h3>Centers for Disease Control and Prevention</h3><p data-i18n="cdcDesc">مصدر البيانات المتصل حاليًا: إيجابية اختبارات الفيروسات التنفسية في الولايات المتحدة.</p><div class="source-meta"><span class="tag" data-i18n="connected">متصل عبر API</span> · US · Weekly</div><a href="https://data.cdc.gov/d/seuz-s2cv" target="_blank" rel="noopener">CDC dataset ↗</a></article>
+  <article class="panel source-card"><h3>WHO FluNet</h3><p data-i18n="fluNetDesc">منصة منظمة الصحة العالمية لترصد فيروسات الإنفلونزا عالميًا.</p><div class="source-meta"><span class="tag external" data-i18n="external">رابط خارجي</span></div><a href="https://www.who.int/tools/flunet" target="_blank" rel="noopener">WHO FluNet ↗</a></article>
+  <article class="panel source-card"><h3>WHO RespiMart</h3><p data-i18n="respiDesc">بيانات ترصد الإنفلونزا وRSV وSARS-CoV-2.</p><div class="source-meta"><span class="tag external" data-i18n="external">رابط خارجي</span></div><a href="https://www.who.int/tools/respimart" target="_blank" rel="noopener">WHO RespiMart ↗</a></article>
+  <article class="panel source-card"><h3>ECDC ERVISS</h3><p data-i18n="ervissDesc">نظام المراقبة الأوروبي للأمراض التنفسية.</p><div class="source-meta"><span class="tag external" data-i18n="external">رابط خارجي</span></div><a href="https://erviss.org/" target="_blank" rel="noopener">ECDC ERVISS ↗</a></article>
+  <article class="panel source-card"><h3>CDC Respiratory Viruses</h3><p data-i18n="cdcRespDesc">لوحات CDC الرسمية لمتابعة نشاط الفيروسات التنفسية.</p><div class="source-meta"><span class="tag external" data-i18n="external">مرجع خارجي</span></div><a href="https://www.cdc.gov/respiratory-viruses/data/" target="_blank" rel="noopener">CDC dashboard ↗</a></article>
+  <article class="panel source-card"><h3>WHO</h3><p data-i18n="whoDesc">منظمة الصحة العالمية — المرجع الدولي للصحة العامة.</p><div class="source-meta"><span class="tag external" data-i18n="external">مرجع خارجي</span></div><a href="https://www.who.int/" target="_blank" rel="noopener">WHO ↗</a></article>
+ </section>
 </main>
-<footer>Global Health Tracker · <span data-i18n="footer">مشروع معلوماتي مستقل. لا يُستخدم للتشخيص أو اتخاذ قرارات علاجية.</span></footer>
+<footer><div class="shell footerline"><span>GLOBAL HEALTH TRACKER · <span data-i18n="footerNote">مشروع معلوماتي مستقل، وليس أداة تشخيص طبي.</span></span><span data-i18n="footerData">البيانات تخضع لتعريفات وتغطية كل مصدر وتاريخ نشره.</span></div></footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
-const words={
- ar:{tag:"منصة متابعة المؤشرات الصحية والأمراض حول العالم",refresh:"تحديث البيانات",disclaimer:"تنبيه: البيانات المعروضة مؤشرات ترصدية وليست عددًا كاملًا للمصابين. قد تختلف دورية النشر والتغطية الجغرافية حسب المصدر.",overview:"نظرة عامة",flu:"الإنفلونزا",tracked:"أمراض قيد التغطية",coverage:"التغطية تختلف حسب توفر المصدر",tableTitle:"أحدث المؤشرات المتاحة",disease:"المرض / العامل الممرض",metric:"المؤشر",period:"الفترة",source:"المصدر والنطاق",sourcesTitle:"المصادر الرسمية",footer:"مشروع معلوماتي مستقل. لا يُستخدم للتشخيص أو اتخاذ قرارات علاجية.",loading:"جارٍ تحميل حالة البيانات...",live:"تم الاتصال بالخادم",offline:"تعذر الاتصال بالخادم",none:"لا توجد بيانات مستلمة بعد",positivity:"إيجابية الاختبارات",us:"CDC · الولايات المتحدة"},
- en:{tag:"Global monitoring of health indicators and diseases",refresh:"Refresh data",disclaimer:"Notice: displayed values are surveillance indicators, not a complete count of infections. Reporting frequency and geographic coverage vary by source.",overview:"Overview",flu:"Influenza",tracked:"Tracked diseases",coverage:"Coverage depends on source availability",tableTitle:"Latest available indicators",disease:"Disease / pathogen",metric:"Metric",period:"Period",source:"Source and coverage",sourcesTitle:"Official sources",footer:"Independent information project. Not for diagnosis or treatment decisions.",loading:"Loading data status...",live:"Connected to server",offline:"Server connection unavailable",none:"No data received yet",positivity:"Test positivity",us:"CDC · United States"}
+const I18N={
+ ar:{brandTag:"منصة رصد المؤشرات الصحية العالمية",refresh:"تحديث البيانات",eyebrow:"GLOBAL HEALTH INTELLIGENCE",headline:"رصد صحي عالمي، بمصادر موثوقة",intro:"متابعة مؤشرات الأمراض المعدية والفيروسات التنفسية من قواعد البيانات والجهات الصحية الرسمية، مع توضيح نطاق كل مصدر وحدود بياناته.",lastUpdate:"آخر تحديث مسجل",connecting:"جارٍ الاتصال بالخادم...",apiLabel:"واجهة البيانات",notice:"تنبيه منهجي: مؤشرات إيجابية الاختبارات تعكس نتائج شبكة مختبرات الترصد، ولا تمثل إجمالي الإصابات أو انتشار المرض بين جميع السكان. البيانات الأمريكية المعروضة ليست تقديرًا عالميًا.",indicatorsTitle:"مؤشرات الترصد التنفسي",indicatorsSub:"أحدث قراءة متاحة في قاعدة البيانات المتصلة",influenza:"الإنفلونزا",recordsMetric:"سجلات المصدر المخزنة",recordsFoot:"عدد السجلات المعادة من API، وليس عدد الإصابات",mapTitle:"الخريطة المرجعية للمؤسسات الصحية",mapSub:"مواقع المؤسسات فقط — لا تعرض مواقع الإصابات أو التفشيات",mapPanelTitle:"المؤسسات الصحية المرجعية",mapAttribution:"OpenStreetMap · Leaflet",mapNote:"العلامات تمثل مواقع مقار المؤسسات، وليست مؤشرات جغرافية للعدوى. الخريطة © OpenStreetMap contributors.",legendTitle:"دليل الخريطة",whoLegend:"WHO — جنيف، سويسرا",cdcLegend:"CDC — أتلانتا، الولايات المتحدة",ecdcLegend:"ECDC — ستوكهولم، السويد",connectivityTitle:"حالة اتصال المصادر",external:"رابط خارجي",trendTitle:"الاتجاهات الزمنية",trendSub:"رسم من السجلات الفعلية التي يعيدها API فقط",chartNote:"القيم كما وردت من المصدر بوحدة النسبة المئوية. لا يتم استكمال الفترات المفقودة أو إنشاء قيم تقديرية.",tableTitle:"سجل المؤشرات",tableSub:"البيانات المستلمة من CDC والمخزنة في D1",thPathogen:"العامل الممرض",thMetric:"المؤشر",thValue:"القيمة",thPeriod:"الفترة",thSource:"المصدر / النطاق",thFetched:"وقت الجلب",sourcesTitle:"المصادر الرسمية",sourcesSub:"تمييز واضح بين البيانات المتصلة وروابط الجهات الخارجية",cdcDesc:"مصدر البيانات المتصل حاليًا: إيجابية اختبارات الفيروسات التنفسية في الولايات المتحدة.",connected:"متصل عبر API",fluNetDesc:"منصة منظمة الصحة العالمية لترصد فيروسات الإنفلونزا عالميًا.",respiDesc:"بيانات ترصد الإنفلونزا وRSV وSARS-CoV-2.",ervissDesc:"نظام المراقبة الأوروبي للأمراض التنفسية.",cdcRespDesc:"لوحات CDC الرسمية لمتابعة نشاط الفيروسات التنفسية.",whoDesc:"منظمة الصحة العالمية — المرجع الدولي للصحة العامة.",footerNote:"مشروع معلوماتي مستقل، وليس أداة تشخيص طبي.",footerData:"البيانات تخضع لتعريفات وتغطية كل مصدر وتاريخ نشره.",live:"الخادم متصل",offline:"تعذر الاتصال بالخادم",noData:"لا توجد سجلات متاحة في قاعدة البيانات",loading:"جارٍ تحميل البيانات...",positivity:"إيجابية الاختبارات",us:"الولايات المتحدة",count:"سجل",chartEmpty:"لا توجد بيانات كافية للرسم",week:"أسبوع الانتهاء",percent:"إيجابية الاختبارات (%)",unknown:"غير محدد"},
+ en:{brandTag:"Global health surveillance intelligence",refresh:"Refresh data",eyebrow:"GLOBAL HEALTH INTELLIGENCE",headline:"Global health surveillance, grounded in evidence",intro:"Track infectious disease and respiratory virus indicators from official public-health sources, with transparent geographic coverage and data limitations.",lastUpdate:"Last recorded update",connecting:"Connecting to server...",apiLabel:"Data API",notice:"Methodological note: test positivity reflects results from surveillance laboratory networks. It is not a count of all infections or population prevalence. The displayed CDC data cover the United States, not the world.",indicatorsTitle:"Respiratory surveillance indicators",indicatorsSub:"Latest observations available in the connected database",influenza:"Influenza",recordsMetric:"Stored source records",recordsFoot:"Records returned by the API, not infection counts",mapTitle:"Reference health institutions map",mapSub:"Institution locations only — not infection or outbreak locations",mapPanelTitle:"Reference health institutions",mapAttribution:"OpenStreetMap · Leaflet",mapNote:"Markers show institutional headquarters, not geographic infection indicators. Map © OpenStreetMap contributors.",legendTitle:"Map legend",whoLegend:"WHO — Geneva, Switzerland",cdcLegend:"CDC — Atlanta, United States",ecdcLegend:"ECDC — Stockholm, Sweden",connectivityTitle:"Source connection status",external:"External link",trendTitle:"Time-series trends",trendSub:"Chart uses only actual records returned by the API",chartNote:"Values are displayed in the source's percentage unit. Missing periods are not interpolated and no estimates are generated.",tableTitle:"Indicator records",tableSub:"CDC data received and stored in D1",thPathogen:"Pathogen",thMetric:"Metric",thValue:"Value",thPeriod:"Period",thSource:"Source / coverage",thFetched:"Fetched at",sourcesTitle:"Official sources",sourcesSub:"Clear distinction between connected datasets and external references",cdcDesc:"Currently connected dataset: respiratory virus test positivity in the United States.",connected:"Connected via API",fluNetDesc:"WHO platform for global influenza virological surveillance.",respiDesc:"Surveillance data for influenza, RSV and SARS-CoV-2.",ervissDesc:"European Respiratory Virus Surveillance Summary.",cdcRespDesc:"Official CDC dashboards tracking respiratory virus activity.",whoDesc:"World Health Organization — international public-health reference.",footerNote:"Independent information project, not a medical diagnostic tool.",footerData:"Data follow each source's definitions, coverage and publication date.",live:"Server connected",offline:"Server connection unavailable",noData:"No records available in the database",loading:"Loading data...",positivity:"Test positivity",us:"United States",count:"records",chartEmpty:"Not enough data to plot",week:"Week ending",percent:"Test positivity (%)",unknown:"Unknown"}
 };
-let lang="ar", cache=[];
-function setLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=words[lang][e.dataset.i18n]);document.getElementById("langBtn").textContent=lang==="ar"?"English":"العربية";render(cache)}
-function pct(v){let n=Number(v);return Number.isFinite(n)?(n*100).toFixed(1)+"%":"—"}
-function render(data){cache=data||[];let body=document.getElementById("rows");body.innerHTML="";
- const names={influenza:"Influenza",covid:"COVID-19",rsv:"RSV"};
- for(const [key,id] of [["influenza","flu"],["covid","covid"],["rsv","rsv"]]){
-  let item=cache.find(x=>(x.pathogen||"").toLowerCase().includes(key==="influenza"?"influenza":key));
-  document.getElementById(id+"Value").textContent=item?pct(item.percent_test_positivity):"—";
-  document.getElementById(id+"Meta").textContent=item?`CDC · US · ${item.week_end||""}`:words[lang].us;
- }
- if(!cache.length){body.innerHTML=`<tr><td colspan="4" class="empty">${words[lang].none}</td></tr>`;return}
- cache.slice(0,30).forEach(x=>{let tr=document.createElement("tr");[x.pathogen||"—",words[lang].positivity,pct(x.percent_test_positivity)+" · "+(x.week_end||"—"),"CDC · United States"].forEach(v=>{let td=document.createElement("td");td.textContent=v;tr.appendChild(td)});body.appendChild(tr)});
+let lang="ar",records=[],chart=null,map=null;
+const $=id=>document.getElementById(id);
+function tr(key){return I18N[lang][key]||key}
+function applyLanguage(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;el.textContent=tr(k)});
+ $("langBtn").textContent=lang==="ar"?"English":"العربية";
+ if(chart){chart.options.scales.x.title.text=tr("week");chart.options.scales.y.title.text=tr("percent");chart.options.plugins.legend.labels.textDirection=lang==="ar"?"rtl":"ltr";chart.update()}
+ render(records);
 }
-async function load(){document.getElementById("updated").textContent=words[lang].loading;try{let r=await fetch("/api/indicators",{cache:"no-store"});if(!r.ok)throw Error("API "+r.status);let j=await r.json();render(j.data||[]);document.getElementById("connection").textContent=words[lang].live;document.getElementById("updated").textContent=(lang==="ar"?"آخر تحديث في قاعدة البيانات: ":"Last database update: ")+(j.lastUpdated||"—");}catch(e){document.getElementById("connection").textContent=words[lang].offline;document.getElementById("updated").textContent=e.message;render([])}}
-document.getElementById("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";setLang();load()};
-document.getElementById("refreshBtn").onclick=load;setLang();load();
+function fmtPercent(value){
+ const n=Number(value);
+ return Number.isFinite(n)?n.toFixed(1)+"%":"—";
+}
+function pathogenKey(value){
+ const s=String(value||"").toLowerCase();
+ if(s.includes("influenza")||s==="flu")return "Influenza";
+ if(s.includes("covid")||s.includes("sars-cov-2"))return "COVID-19";
+ if(s.includes("rsv")||s.includes("respiratory syncytial"))return "RSV";
+ return value||tr("unknown");
+}
+function sortedFor(key){
+ return records.filter(r=>pathogenKey(r.pathogen)===key).slice().sort((a,b)=>String(a.week_end||"").localeCompare(String(b.week_end||"")));
+}
+function latestFor(key){
+ return records.filter(r=>pathogenKey(r.pathogen)===key).slice().sort((a,b)=>String(b.week_end||"").localeCompare(String(a.week_end||"")))[0];
+}
+function render(data){
+ records=Array.isArray(data)?data:[];
+ [["Influenza","flu"],["COVID-19","covid"],["RSV","rsv"]].forEach(pair=>{
+  const item=latestFor(pair[0]);
+  $(pair[1]+"Value").textContent=item?fmtPercent(item.percent_test_positivity):"—";
+  $(pair[1]+"Meta").textContent=item?("CDC · "+(lang==="ar"?"الولايات المتحدة":"United States")+" · "+(item.week_end||"—")):"CDC · —";
+ });
+ $("totalRecords").textContent=String(records.length);
+ $("recordCount").textContent=records.length+" "+tr("count");
+ const body=$("dataRows");body.replaceChildren();
+ if(!records.length){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=6;cell.className="empty";cell.textContent=tr("noData");row.appendChild(cell);body.appendChild(row)}
+ records.slice().sort((a,b)=>String(b.week_end||"").localeCompare(String(a.week_end||""))).forEach(item=>{
+  const row=document.createElement("tr");
+  [pathogenKey(item.pathogen),tr("positivity"),fmtPercent(item.percent_test_positivity),item.week_end||"—","CDC · "+tr("us"),item.fetched_at||"—"].forEach((value,index)=>{const cell=document.createElement("td");cell.textContent=value;if(index===2)cell.className="value";row.appendChild(cell)});
+  body.appendChild(row);
+ });
+ updateChart();
+}
+function updateChart(){
+ if(!chart)return;
+ const key=$("pathogenSelect").value,items=sortedFor(key);
+ chart.data.labels=items.map(x=>x.week_end||"");
+ chart.data.datasets[0].data=items.map(x=>Number(x.percent_test_positivity));
+ chart.data.datasets[0].label=key+" · "+tr("positivity");
+ chart.update();
+}
+function initChart(){
+ if(!window.Chart)return;
+ const ctx=$("trendChart").getContext("2d");
+ chart=new Chart(ctx,{type:"line",data:{labels:[],datasets:[{label:tr("positivity"),data:[],borderColor:"#43cbb7",backgroundColor:"rgba(67,203,183,.12)",borderWidth:2,pointRadius:2,pointHoverRadius:5,tension:0.2,fill:true,spanGaps:false}]},options:{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:"index"},plugins:{legend:{labels:{color:"#b7cbd7",usePointStyle:true,textDirection:lang==="ar"?"rtl":"ltr"}},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+": "+fmtPercent(ctx.raw)}}},scales:{x:{ticks:{color:"#8fa9ba",maxTicksLimit:9},grid:{color:"rgba(145,170,189,.08)"},title:{display:true,text:tr("week"),color:"#91aabd"}},y:{beginAtZero:true,ticks:{color:"#8fa9ba",callback:v=>v+"%"},grid:{color:"rgba(145,170,189,.08)"},title:{display:true,text:tr("percent"),color:"#91aabd"}}}}});
+ updateChart();
+}
+function initMap(){
+ if(!window.L)return;
+ map=L.map("worldMap",{scrollWheelZoom:false,worldCopyJump:true}).setView([28,18],2);
+ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'}).addTo(map);
+ const places=[
+  {name:"World Health Organization (WHO)",city:"Geneva, Switzerland",coords:[46.2325,6.1457],color:"#39c9b5"},
+  {name:"Centers for Disease Control and Prevention (CDC)",city:"Atlanta, United States",coords:[33.799, -84.328],color:"#5ba8df"},
+  {name:"European Centre for Disease Prevention and Control (ECDC)",city:"Stockholm, Sweden",coords:[59.3293,18.0686],color:"#e6b968"}
+ ];
+ places.forEach(p=>L.circleMarker(p.coords,{radius:8,color:p.color,fillColor:p.color,fillOpacity:.9,weight:2}).addTo(map).bindPopup("<strong>"+p.name+"</strong><br>"+p.city+"<br><small>Institution location · not outbreak data</small>"));
+ setTimeout(()=>map.invalidateSize(),250);
+}
+async function loadData(){
+ const btn=$("refreshBtn");btn.disabled=true;
+ $("connectionText").textContent=tr("connecting");$("statusDot").className="dot";
+ try{
+  const response=await fetch("/api/indicators",{cache:"no-store"});
+  if(!response.ok)throw new Error("API "+response.status);
+  const payload=await response.json();
+  render(payload.data||[]);
+  $("connectionText").textContent=tr("live");$("statusDot").className="dot ok";$("cdcStatus").textContent=tr("connected");
+  $("updatedAt").textContent=payload.lastUpdated?new Date(payload.lastUpdated).toLocaleString(lang==="ar"?"ar-EG":"en-US"):"—";
+ }catch(error){
+  $("connectionText").textContent=tr("offline");$("statusDot").className="dot bad";$("cdcStatus").textContent=tr("offline");$("updatedAt").textContent="—";render([]);
+ }finally{btn.disabled=false}
+}
+$("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";applyLanguage()});
+$("refreshBtn").addEventListener("click",loadData);
+$("pathogenSelect").addEventListener("change",updateChart);
+applyLanguage();initMap();initChart();loadData();
 </script>
-</body></html>
+</body>
+</html>
