@@ -222,7 +222,7 @@ function decodeXML(value) {
 function stripHTML(value) { return decodeXML(String(value||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim()); }
 
 function* parseCSV(text) {
-  text = text.replace(/^\\uFEFF/, "");
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
   let row = [], field = "", quoted = false;
   for (let i=0;i<text.length;i++) {
     const c = text[i];
