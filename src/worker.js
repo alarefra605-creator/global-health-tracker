@@ -193,11 +193,16 @@ async function updateNewsFeed(env, feedUrl, source) {
 async function sendTelegramIfConfigured(env, source, title, link) {
   if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return;
   const message = "Official health update ("+source+")\n"+title+"\n"+link;
-  const response = await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/sendMessage", {
-    method:"POST", headers:{"content-type":"application/json"},
-    body:JSON.stringify({chat_id:env.TELEGRAM_CHAT_ID,text:message,disable_web_page_preview:true})
-  });
-  const result = await response.json().catch(()=>({}));
+  let response, result = {};
+  try {
+    response = await fetch("https://api.telegram.org/bot"+env.TELEGRAM_BOT_TOKEN+"/sendMessage", {
+      method:"POST", headers:{"content-type":"application/json"},
+      body:JSON.stringify({chat_id:env.TELEGRAM_CHAT_ID,text:message,disable_web_page_preview:true})
+    });
+    result = await response.json().catch(()=>({}));
+  } catch (error) {
+    response = { ok: false, status: 0 };
+  }
   const news = await env.DB.prepare("SELECT id FROM health_news WHERE url=?").bind(link).first();
   if (news?.id) {
     await env.DB.prepare("INSERT OR IGNORE INTO alert_delivery (news_id,channel,delivered_at,status,detail) VALUES (?,?,?,?,?)")
