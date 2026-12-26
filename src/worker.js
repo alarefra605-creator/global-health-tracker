@@ -110,15 +110,17 @@ async function updateWHOFluNet(env) {
   const now = new Date().toISOString(); let batch = [], count = 0;
   for (const row of iterator) {
     const country = row[col("COUNTRY_AREA_TERRITORY")], start = row[col("ISO_WEEKSTARTDATE")];
-    const positive = Number(row[col("INF_ALL")]), specimens = Number(row[col("SPEC_PROCESSED_NB")]);
-    if (!country || !start || !Number.isFinite(positive) || !Number.isFinite(specimens)) continue;
+    const positiveRaw = row[col("INF_ALL")], specimensRaw = row[col("SPEC_PROCESSED_NB")];
+    const positive = Number(positiveRaw), specimens = Number(specimensRaw);
+    if (!country || !start || String(positiveRaw ?? "").trim() === "" || String(specimensRaw ?? "").trim() === "" ||
+        !Number.isFinite(positive) || !Number.isFinite(specimens)) continue;
     const week = String(start).slice(0,10);
     batch.push(surveillanceInsert(env,"WHO FluNet",country,"Influenza","detections",week,positive,"specimens","https://www.who.int/tools/flunet",now));
     if (specimens > 0) batch.push(surveillanceInsert(env,"WHO FluNet",country,"Influenza","specimens_processed",week,specimens,"specimens","https://www.who.int/tools/flunet",now));
     const negativeIndex = col("INF_NEGATIVE");
     if (negativeIndex >= 0) {
-      const negative = Number(row[negativeIndex]), denominator = positive + negative;
-      if (Number.isFinite(negative) && denominator > 0) batch.push(surveillanceInsert(env,"WHO FluNet",country,"Influenza","positivity",week,
+      const negativeRaw = row[negativeIndex], negative = Number(negativeRaw), denominator = positive + negative;
+      if (String(negativeRaw ?? "").trim() !== "" && Number.isFinite(negative) && denominator > 0) batch.push(surveillanceInsert(env,"WHO FluNet",country,"Influenza","positivity",week,
         Number((positive / denominator * 100).toFixed(3)),"percent","https://www.who.int/tools/flunet",now));
     }
     if (batch.length >= 80) { count += batch.length; await env.DB.batch(batch); batch = []; }
