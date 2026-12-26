@@ -172,7 +172,7 @@ async function updateECDC(env) {
   return count;
 }
 
-function isoWeekStart(value) {
+export function isoWeekStart(value) {
   const match = String(value || "").match(/^(\\d{4})-?W?(\\d{2})$/i);
   if (!match) return null;
   const year = Number(match[1]), week = Number(match[2]);
@@ -267,7 +267,7 @@ function decodeXML(value) {
 }
 function stripHTML(value) { return decodeXML(String(value||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim()); }
 
-function* parseCSV(text) {
+export function* parseCSV(text) {
   if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
   let row = [], field = "", quoted = false;
   for (let i=0;i<text.length;i++) {
