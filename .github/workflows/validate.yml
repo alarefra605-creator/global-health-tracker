@@ -4,6 +4,7 @@ on:
     branches:
       - main
       - feature/official-surveillance-news
+      - fix/surveillance-sync-diagnostics
   pull_request:
     branches:
       - main
