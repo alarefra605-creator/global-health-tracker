@@ -58,26 +58,47 @@ export default {
   }
 };
 
-async function runScheduledSync(env) {
+export async function runScheduledSync(env) {
+  // Isolate sources so one upstream failure cannot stop the remaining feeds.
   await runSource(env, "CDC Socrata", () => updateCDC(env));
   await runSource(env, "WHO FluNet", () => updateWHOFluNet(env));
   await runSource(env, "ECDC ERVISS", () => updateECDC(env));
   await runSource(env, "WHO Disease Outbreak News", () => updateNewsFeed(env, WHO_DON_RSS, "WHO"));
   await runSource(env, "ECDC News", () => updateNewsFeed(env, ECDC_NEWS_RSS, "ECDC"));
   await runSource(env, "ECDC Epidemiological Updates", () => updateNewsFeed(env, ECDC_EPI_RSS, "ECDC Epidemiological Updates"));
-  await retryPendingTelegram(env);
+  try { await retryPendingTelegram(env); }
+  catch (error) { console.error("Telegram retry failed", error); }
 }
 
-async function runSource(env, source, operation) {
-  const started = new Date().toISOString();
+export async function runSource(env, source, operation) {
+  let logId = null;
   try {
-    const records = await operation();
-    await env.DB.prepare("INSERT INTO sync_log (source,fetched_at,records,status) VALUES (?,?,?,?)")
-      .bind(source, new Date().toISOString(), Number(records || 0), "success").run();
+    const row = await env.DB.prepare(
+      "INSERT INTO sync_log (source,fetched_at,records,status) VALUES (?,?,0,'running') RETURNING id"
+    ).bind(source, new Date().toISOString()).first();
+    logId = row?.id ?? null;
   } catch (error) {
-    await env.DB.prepare("INSERT INTO sync_log (source,fetched_at,records,status) VALUES (?,?,?,?)")
-      .bind(source, new Date().toISOString(), 0, "error: " + String(error?.message || error).slice(0, 400)).run();
+    console.error("sync_log insert failed", source, error);
   }
+
+  let records = 0, status = "success";
+  try {
+    records = Number(await operation() || 0);
+    if (!Number.isFinite(records)) records = 0;
+  } catch (error) {
+    status = "error: " + String(error?.message || error).slice(0, 400);
+    console.error("Sync failed", source, error);
+  }
+
+  if (logId !== null) {
+    try {
+      await env.DB.prepare("UPDATE sync_log SET fetched_at=?,records=?,status=? WHERE id=?")
+        .bind(new Date().toISOString(), records, status, logId).run();
+    } catch (error) {
+      console.error("sync_log update failed", source, error);
+    }
+  }
+  return { source, records, status };
 }
 
 async function updateCDC(env) {
@@ -130,23 +151,72 @@ async function updateWHOFluNet(env) {
   return count;
 }
 
+export function selectECDCRows(csvText) {
+  const iterator = parseCSV(csvText), first = iterator.next();
+  if (first.done) throw new Error("ECDC dataset returned no header");
+  const headers = first.value.map(x => x.trim().toLowerCase()), col = {};
+  for (const name of ["survtype","countryname","yearweek","pathogen","pathogentype","pathogensubtype","indicator","age","value"]) {
+    col[name] = headers.indexOf(name);
+    if (col[name] < 0) throw new Error("ECDC dataset schema missing " + name);
+  }
+
+  const minYear = new Date().getUTCFullYear() - 2;
+  const byKey = new Map(), conflicts = new Set();
+  let latestPeriod = "";
+  for (const row of iterator) {
+    const get = name => String(row[col[name]] ?? "").trim();
+    const period = get("yearweek");
+    if (period > latestPeriod) latestPeriod = period;
+    const country = get("countryname"), pathogen = get("pathogen");
+    const indicator = get("indicator").toLowerCase();
+
+    // Import only the all-age pathogen total, excluding subtype observations.
+    if (get("survtype").toLowerCase() !== "primary care sentinel" ||
+        get("age").toLowerCase() !== "total" ||
+        get("pathogentype") !== pathogen ||
+        !["total", pathogen].includes(get("pathogensubtype"))) continue;
+
+    const raw = get("value"), value = Number(raw), year = Number(period.slice(0, 4));
+    if (!country || !pathogen || !Number.isFinite(year) || year < minYear ||
+        raw === "" || !Number.isFinite(value)) continue;
+    if (!["positivity","detections","tests"].includes(indicator)) continue;
+
+    const key = JSON.stringify([country, pathogen, indicator, period]);
+    const old = byKey.get(key);
+    if (old && old[4] !== value) conflicts.add(key);
+    byKey.set(key, [country, pathogen, indicator, period, value,
+      indicator === "positivity" ? "percent" : "tests_or_detections"]);
+  }
+  for (const key of conflicts) byKey.delete(key);
+  return { rows: [...byKey.values()], latestPeriod, conflicts: conflicts.size };
+}
+
+export async function saveSurveillance(env, source, sourceUrl, rows) {
+  const now = new Date().toISOString();
+  let changed = 0;
+  for (const row of rows) {
+    const result = await env.DB.prepare(
+      `INSERT INTO surveillance_records
+       (source,country,pathogen,indicator,period,value,unit,source_url,fetched_at)
+       VALUES (?,?,?,?,?,?,?,?,?)
+       ON CONFLICT(source,country,pathogen,indicator,period)
+       DO UPDATE SET value=excluded.value,unit=excluded.unit,source_url=excluded.source_url,
+         fetched_at=excluded.fetched_at
+       WHERE surveillance_records.value IS NOT excluded.value
+          OR surveillance_records.unit IS NOT excluded.unit
+          OR surveillance_records.source_url IS NOT excluded.source_url`
+    ).bind(source,row[0],row[1],row[2],row[3],row[4],row[5],sourceUrl,now).run();
+    changed += Number(result.meta?.changes || 0);
+  }
+  return changed;
+}
+
 async function updateECDC(env) {
   const response = await fetch(ECDC_URL, { headers: { Accept: "text/csv" } });
   if (!response.ok) throw new Error("ECDC dataset HTTP " + response.status);
-  const csvText = await response.text();
-  const iterator = parseCSV(csvText), first = iterator.next();
-  if (first.done) throw new Error("ECDC dataset returned no header");
-  const headers = first.value.map(x => x.trim().toLowerCase()), col = name => headers.indexOf(name);
-  for (const name of ["countryname","yearweek","pathogen","indicator","value"]) {
-    if (col(name) < 0) throw new Error("ECDC dataset schema missing " + name);
-  }
+  const { rows, latestPeriod, conflicts } = selectECDCRows(await response.text());
+  if (conflicts) console.warn("ECDC: skipped " + conflicts + " observations with conflicting totals");
 
-  let latestPeriod = "", skipHeader = true;
-  for (const row of parseCSV(csvText)) {
-    if (skipHeader) { skipHeader = false; continue; }
-    const period = String(row[col("yearweek")] || "");
-    if (period && period > latestPeriod) latestPeriod = period;
-  }
   const latestWeek = isoWeekStart(latestPeriod);
   if (!latestWeek) throw new Error("ECDC dataset has an unsupported yearweek value: " + latestPeriod);
   const ageDays = (Date.now() - latestWeek.getTime()) / 86400000;
@@ -154,22 +224,8 @@ async function updateECDC(env) {
     throw new Error("ECDC downloadable dataset is stale: latest observation " + latestPeriod +
       " is " + Math.floor(ageDays) + " days old; no new records imported");
   }
-
-  const minYear = new Date().getUTCFullYear() - 2, now = new Date().toISOString();
-  let batch = [], count = 0;
-  for (const row of parseCSV(csvText)) {
-    const period = row[col("yearweek")], country = row[col("countryname")];
-    const year = Number(String(period || "").slice(0,4)), indicator = String(row[col("indicator")] || "").toLowerCase();
-    const value = Number(row[col("value")]);
-    if (!country || !period || !Number.isFinite(year) || year < minYear || !Number.isFinite(value)) continue;
-    if (!["positivity","detections","tests"].includes(indicator)) continue;
-    const pathogen = row[col("pathogen")] || "Unknown", unit = indicator === "positivity" ? "percent" : "tests_or_detections";
-    batch.push(surveillanceInsert(env,"ECDC ERVISS",country,pathogen,indicator,period,value,unit,
-      "https://github.com/EU-ECDC/Respiratory_viruses_weekly_data",now));
-    if (batch.length >= 80) { count += batch.length; await env.DB.batch(batch); batch = []; }
-  }
-  if (batch.length) { count += batch.length; await env.DB.batch(batch); }
-  return count;
+  return saveSurveillance(env, "ECDC ERVISS",
+    "https://github.com/EU-ECDC/Respiratory_viruses_weekly_data", rows);
 }
 
 export function isoWeekStart(value) {
@@ -193,26 +249,55 @@ async function runBatches(env, statements) {
   for (let i=0;i<statements.length;i+=80) await env.DB.batch(statements.slice(i,i+80));
 }
 
-async function updateNewsFeed(env, feedUrl, source) {
-  const response = await fetch(feedUrl, { headers: { Accept: "application/rss+xml, application/xml, text/xml" } });
-  if (!response.ok) throw new Error(source + " RSS HTTP " + response.status);
-  const xml = await response.text();
-  const items = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)].slice(0,50);
-  let inserted = 0;
-  for (const match of items) {
+export function parseNewsFeed(xmlText) {
+  const blocks = [...xmlText.matchAll(/<(?:item|entry)\\b[^>]*>([\\s\\S]*?)<\\/(?:item|entry)>/gi)].slice(0, 100);
+  return blocks.map(match => {
     const item = match[1];
-    const title = xmlTag(item,"title"), link = xmlTag(item,"link"), description = xmlTag(item,"description");
-    const published = xmlTag(item,"pubDate");
-    if (!title || !link || !/^https:\/\//i.test(link)) continue;
-    const haystack = (title+" "+description).toLowerCase();
-    if (!/(outbreak|epidemic|pandemic|influenza|avian flu|virus|mpox|cholera|ebola|dengue|measles|covid|respiratory|infectious)/i.test(haystack)) continue;
+    const title = xmlTag(item, "title");
+    const link = xmlTag(item, "link") || atomLink(item);
+    const description = xmlTag(item, "description") || xmlTag(item, "summary") ||
+      xmlTag(item, "content:encoded") || xmlTag(item, "content");
+    const published = xmlTag(item, "pubDate") || xmlTag(item, "published") ||
+      xmlTag(item, "updated") || xmlTag(item, "dc:date");
     const date = published ? new Date(published) : null;
-    const publishedAt = date && Number.isFinite(date.getTime()) ? date.toISOString() : null;
+    return {
+      title: stripHTML(title).slice(0, 500),
+      url: decodeXML(link).trim(),
+      summary: stripHTML(description).slice(0, 1200),
+      publishedAt: date && Number.isFinite(date.getTime()) ? date.toISOString() : null
+    };
+  }).filter(item => item.title && /^https:\\/\\//i.test(item.url));
+}
+
+function atomLink(xml) {
+  const match = xml.match(/<(?:[\\w.-]+:)?link\\b[^>]*\\bhref=["']([^"']+)["'][^>]*\\/?\\s*>/i);
+  return match ? decodeXML(match[1].trim()) : "";
+}
+
+async function updateNewsFeed(env, feedUrl, source) {
+  const response = await fetch(feedUrl, {
+    headers: { Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml" }
+  });
+  if (!response.ok) throw new Error(source + " RSS HTTP " + response.status);
+
+  const items = parseNewsFeed(await response.text());
+  let inserted = 0;
+  for (const item of items) {
+    // These feeds are institution-curated; a narrow English keyword filter can
+    // incorrectly discard valid notices, so retain every valid official entry.
     const result = await env.DB.prepare(
       `INSERT INTO health_news (source,title,url,summary,published_at,verification_status,fetched_at)
        VALUES (?,?,?,?,?,'official_source',?) ON CONFLICT(url) DO NOTHING`
-    ).bind(source,title.slice(0,500),link,stripHTML(description).slice(0,1200),publishedAt,new Date().toISOString()).run();
-    if (result.meta?.changes) inserted += 1;
+    ).bind(source,item.title,item.url,item.summary,item.publishedAt,new Date().toISOString()).run();
+
+    if (result.meta?.changes) {
+      inserted += 1;
+      try {
+        await sendTelegramIfConfigured(env,source,item.title,item.url);
+      } catch (error) {
+        console.error("Telegram delivery failed for news item", item.url, error);
+      }
+    }
   }
   return inserted;
 }
