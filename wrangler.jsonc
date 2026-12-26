@@ -15,6 +15,14 @@
       "database_id": "04e36a11-a814-44be-9ec4-2420b1d06491"
     }
   ],
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_id": "55683635-6458-4661-a4f2-6d0e47d65382"
+      }
+    ]
+  },
   "triggers": {
     "crons": [
       "0 */6 * * *"
