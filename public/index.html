@@ -333,7 +333,7 @@ async function loadNews(){
 }
 async function loadSurveillance(){
  try{
-  const response=await fetch("/api/surveillance?source=ECDC%20ERVISS&limit=2000",{cache:"no-store"});
+  const response=await fetch("/api/surveillance?limit=2000",{cache:"no-store"});
   if(!response.ok)throw new Error("API "+response.status);
   const payload=await response.json();
   surveillanceRows=payload.data||[];
