@@ -27,6 +27,75 @@ footer{border-top:1px solid #1d394c;padding:20px 0 28px;color:var(--muted);font-
 [dir=ltr] .hero-meta{text-align:start}[dir=ltr] th,[dir=ltr] td{text-align:left}[dir=ltr] .metric-value{text-align:left}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}.side-stack{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.shell{padding:0 14px}.topbar{min-height:68px}.brandtag{display:none}.brandname{font-size:13px}.brandmark{width:36px;height:36px}.actions{gap:6px}.btn{padding:8px 9px;font-size:10px}.hero{display:block}.hero-meta{text-align:start;margin-top:15px}.hero h1{font-size:29px}.grid{gap:9px}.metric{padding:13px}.metric-value{font-size:24px}.sectionhead{margin-top:24px}.side-stack{grid-template-columns:1fr}#worldMap{height:300px}.sources-grid{grid-template-columns:1fr}.chart-wrap{height:245px}}
+
+/* Institutional dashboard refinement */
+:root{--bg:#06121e;--panel:#0b1b29;--panel2:#102638;--line:#20394b;--text:#edf5f8;--muted:#8da6b7;--teal:#48d4c1;--blue:#69b6e8;--amber:#e7bd72;--shadow:0 12px 32px rgba(0,7,14,.24)}
+body{background:radial-gradient(ellipse at 75% 0%,rgba(31,102,119,.17),transparent 32%),linear-gradient(180deg,#071522 0%,#06121e 100%);font-size:14px}
+.shell{max-width:1500px;padding-inline:clamp(16px,3vw,42px)}
+header{background:rgba(6,18,30,.92);border-bottom:1px solid rgba(99,150,174,.18)}
+.topbar{min-height:72px}
+.brandmark{border-radius:11px;background:linear-gradient(145deg,#0c716f,#163d58);box-shadow:0 5px 18px #0a777333}
+.brandname{font-size:15px;letter-spacing:.09em}
+.brandtag{letter-spacing:.015em}
+.btn{border-radius:8px;padding:9px 14px;border-color:#2a4b60;background:#102638}
+.btn.primary{background:linear-gradient(135deg,#117c73,#12635f);border-color:#26978a;box-shadow:0 5px 16px #0c756633}
+.btn:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.dashboard-nav{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:10px 0 13px;border-bottom:1px solid rgba(99,150,174,.13);scrollbar-width:none}
+.dashboard-nav::-webkit-scrollbar{display:none}
+.dashboard-nav a{color:#91aabd;font-size:11px;font-weight:650;padding:7px 12px;border-radius:7px;white-space:nowrap;transition:.2s}
+.dashboard-nav a:hover{color:#e9ffff;background:#123346}
+.dashboard-nav .nav-live{margin-inline-start:auto;color:#74d9c8;display:flex;align-items:center;gap:7px}
+.nav-live:before{content:"";width:6px;height:6px;border-radius:50%;background:#48d4c1;box-shadow:0 0 9px #48d4c1}
+main{padding-top:22px}
+.hero{position:relative;align-items:center;min-height:190px;padding:26px 30px;margin:15px 0 20px;border:1px solid rgba(79,145,164,.25);border-radius:17px;overflow:hidden;background:linear-gradient(110deg,rgba(12,48,65,.94),rgba(9,28,43,.96) 65%,rgba(11,47,58,.9));box-shadow:var(--shadow)}
+.hero:after{content:"";position:absolute;width:330px;height:330px;border:1px solid rgba(81,208,190,.12);border-radius:50%;inset-inline-end:-90px;top:-185px;box-shadow:0 0 0 35px rgba(81,208,190,.025),0 0 0 75px rgba(81,208,190,.02);pointer-events:none}
+.hero:before{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(45,181,166,.13),transparent 70%);inset-inline-end:120px;bottom:-105px}
+.hero>div{position:relative;z-index:1}
+.hero h1{font-size:clamp(28px,3.2vw,40px);max-width:780px}
+.hero p{max-width:700px;line-height:1.9;color:#a9bfcc}
+.hero-meta{padding:13px 16px;border:1px solid rgba(112,165,185,.2);border-radius:10px;background:rgba(4,19,30,.35);min-width:190px}
+.hero-meta strong{font-variant-numeric:tabular-nums}
+.eyebrow{letter-spacing:.17em;font-size:10px}
+.statusline{padding:10px 13px;border:1px solid rgba(93,139,159,.17);border-radius:9px;background:rgba(10,30,44,.55);margin:0 0 15px}
+.notice{background:rgba(80,60,25,.22);border-color:rgba(197,158,83,.35);border-radius:9px;line-height:1.8}
+.sectionhead{margin:27px 0 12px;align-items:center}
+.sectionhead h2{font-size:15px;letter-spacing:-.01em}
+.sectionhead p{font-size:10px}
+.grid{gap:11px}
+.panel{border-radius:12px;background:linear-gradient(150deg,rgba(15,37,54,.98),rgba(9,25,38,.98));border-color:rgba(89,133,154,.22);box-shadow:0 8px 24px rgba(0,6,13,.18)}
+.metric{padding:17px 18px;min-height:132px}
+.metric:after{width:120px;height:120px;inset-inline-end:-45px;top:-52px;background:radial-gradient(circle,rgba(57,201,181,.12),transparent 70%)}
+.metric-top{font-size:11px;font-weight:700;color:#a9bfcb}
+.metric-icon{background:rgba(40,127,133,.1);border-color:rgba(74,182,173,.26);font-size:13px}
+.metric-value{font-size:32px;font-weight:760;font-variant-numeric:tabular-nums;line-height:1.2;margin:14px 0 6px}
+.metric-foot{font-size:10px}
+.split{grid-template-columns:minmax(0,1.7fr) minmax(270px,.75fr);gap:12px}
+.map-panel,.chart-panel{padding:17px}
+#worldMap{height:390px;border-color:rgba(90,145,168,.25)}
+.mini-panel{padding:16px}
+.legend-item{line-height:1.6}
+.source-row{padding:10px 0}
+.tag{font-weight:700;letter-spacing:.01em}
+.chart-wrap{height:300px}
+.chart-controls select{border-radius:7px}
+.table-panel{border-radius:12px}
+table{font-size:11px}
+th{background:#102638;letter-spacing:.02em}
+th,td{padding:13px 16px}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(42,103,124,.12)}
+.sources-grid{gap:11px}
+.source-card{padding:17px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
+.source-card:hover{transform:translateY(-2px);border-color:rgba(72,212,193,.4)}
+.source-card h3{font-size:12px;line-height:1.5}
+.source-card p{line-height:1.8;min-height:42px}
+.source-card a{font-size:11px;font-weight:750}
+.source-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+footer{margin-top:10px;background:rgba(4,15,25,.25)}
+@media(max-width:1000px){.split{grid-template-columns:1fr}.side-stack{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.shell{padding-inline:14px}.hero{padding:21px 17px;min-height:0;gap:16px}.hero h1{font-size:27px}.hero-meta{display:inline-block;margin-top:17px;min-width:0}.hero:after{width:220px;height:220px}.dashboard-nav .nav-live{display:none}.metric{min-height:119px;padding:13px}.metric-value{font-size:26px}.split{gap:10px}#worldMap{height:310px}.chart-wrap{height:255px}.sources-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.source-card{padding:13px}.source-card p{min-height:70px}}
+@media(max-width:390px){.sources-grid{grid-template-columns:1fr}.actions .btn{padding:8px}.brandname{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -34,20 +103,21 @@ footer{border-top:1px solid #1d394c;padding:20px 0 28px;color:var(--muted);font-
  <div class="brand"><div class="brandmark">✚</div><div><div class="brandname">GLOBAL <span>HEALTH</span> TRACKER</div><div class="brandtag" data-i18n="brandTag">منصة رصد المؤشرات الصحية العالمية</div></div></div>
  <div class="actions"><button class="btn" id="langBtn">English</button><button class="btn primary" id="refreshBtn" data-i18n="refresh">تحديث البيانات</button></div>
 </div></header>
-<main class="shell">
+<nav class="shell dashboard-nav" aria-label="Dashboard sections"><a href="#overview">Overview</a><a href="#indicators">Indicators</a><a href="#map">Global reference map</a><a href="#trends">Trends</a><a href="#records">Data records</a><a href="#sources">Sources</a><span class="nav-live">SURVEILLANCE DASHBOARD</span></nav>
+<main class="shell" id="overview">
  <div class="eyebrow" data-i18n="eyebrow">GLOBAL HEALTH INTELLIGENCE</div>
  <section class="hero"><div><h1 data-i18n="headline">رصد صحي عالمي، بمصادر موثوقة</h1><p data-i18n="intro">متابعة مؤشرات الأمراض المعدية والفيروسات التنفسية من قواعد البيانات والجهات الصحية الرسمية، مع توضيح نطاق كل مصدر وحدود بياناته.</p></div><div class="hero-meta"><span data-i18n="lastUpdate">آخر تحديث مسجل</span><strong id="updatedAt">—</strong></div></section>
  <div class="statusline"><span class="dot" id="statusDot"></span><span id="connectionText" data-i18n="connecting">جارٍ الاتصال بالخادم...</span><span>·</span><span data-i18n="apiLabel">واجهة البيانات</span><b dir="ltr">/api/indicators</b></div>
  <div class="notice" data-i18n="notice">تنبيه منهجي: مؤشرات إيجابية الاختبارات تعكس نتائج شبكة مختبرات الترصد، ولا تمثل إجمالي الإصابات أو انتشار المرض بين جميع السكان. البيانات الأمريكية المعروضة ليست تقديرًا عالميًا.</div>
  <div class="sectionhead"><div><h2 data-i18n="indicatorsTitle">مؤشرات الترصد التنفسي</h2><p data-i18n="indicatorsSub">أحدث قراءة متاحة في قاعدة البيانات المتصلة</p></div><span class="subtle" id="recordCount">—</span></div>
- <section class="grid">
+ <section class="grid" id="indicators">
   <article class="panel metric"><div class="metric-top"><span data-i18n="influenza">الإنفلونزا</span><span class="metric-icon">✳</span></div><div class="metric-value" id="fluValue">—</div><div class="metric-foot" id="fluMeta">CDC · —</div></article>
   <article class="panel metric"><div class="metric-top"><span>COVID-19</span><span class="metric-icon">⌁</span></div><div class="metric-value" id="covidValue">—</div><div class="metric-foot" id="covidMeta">CDC · —</div></article>
   <article class="panel metric"><div class="metric-top"><span>RSV</span><span class="metric-icon">◌</span></div><div class="metric-value" id="rsvValue">—</div><div class="metric-foot" id="rsvMeta">CDC · —</div></article>
   <article class="panel metric"><div class="metric-top"><span data-i18n="recordsMetric">سجلات المصدر المخزنة</span><span class="metric-icon">▤</span></div><div class="metric-value" id="totalRecords">—</div><div class="metric-foot" data-i18n="recordsFoot">عدد السجلات المعادة من API، وليس عدد الإصابات</div></article>
  </section>
  <div class="sectionhead"><div><h2 data-i18n="mapTitle">الخريطة المرجعية للمؤسسات الصحية</h2><p data-i18n="mapSub">مواقع المؤسسات فقط — لا تعرض مواقع الإصابات أو التفشيات</p></div></div>
- <section class="split">
+ <section class="split" id="map">
   <article class="panel map-panel"><div class="panel-title"><h3 data-i18n="mapPanelTitle">المؤسسات الصحية المرجعية</h3><span data-i18n="mapAttribution">OpenStreetMap · Leaflet</span></div><div id="worldMap" aria-label="Map of reference health institutions"></div><p class="mapnote" data-i18n="mapNote">العلامات تمثل مواقع مقار المؤسسات، وليست مؤشرات جغرافية للعدوى. الخريطة © OpenStreetMap contributors.</p></article>
   <div class="side-stack">
    <article class="panel mini-panel"><h3 data-i18n="legendTitle">دليل الخريطة</h3><div class="legend"><div class="legend-item"><span class="legend-pin"></span><span data-i18n="whoLegend">WHO — جنيف، سويسرا</span></div><div class="legend-item"><span class="legend-pin blue"></span><span data-i18n="cdcLegend">CDC — أتلانتا، الولايات المتحدة</span></div><div class="legend-item"><span class="legend-pin gold"></span><span data-i18n="ecdcLegend">ECDC — ستوكهولم، السويد</span></div></div></article>
@@ -59,11 +129,11 @@ footer{border-top:1px solid #1d394c;padding:20px 0 28px;color:var(--muted);font-
   </div>
  </section>
  <div class="sectionhead"><div><h2 data-i18n="trendTitle">الاتجاهات الزمنية</h2><p data-i18n="trendSub">رسم من السجلات الفعلية التي يعيدها API فقط</p></div><div class="chart-controls"><select id="pathogenSelect" aria-label="Pathogen"><option value="Influenza">Influenza</option><option value="COVID-19">COVID-19</option><option value="RSV">RSV</option></select></div></div>
- <article class="panel chart-panel"><div class="chart-wrap"><canvas id="trendChart"></canvas></div><p class="mapnote" data-i18n="chartNote">القيم كما وردت من المصدر بوحدة النسبة المئوية. لا يتم استكمال الفترات المفقودة أو إنشاء قيم تقديرية.</p></article>
+ <article class="panel chart-panel" id="trends"><div class="chart-wrap"><canvas id="trendChart"></canvas></div><p class="mapnote" data-i18n="chartNote">القيم كما وردت من المصدر بوحدة النسبة المئوية. لا يتم استكمال الفترات المفقودة أو إنشاء قيم تقديرية.</p></article>
  <div class="sectionhead"><div><h2 data-i18n="tableTitle">سجل المؤشرات</h2><p data-i18n="tableSub">البيانات المستلمة من CDC والمخزنة في D1</p></div></div>
- <section class="panel table-panel"><div class="table-scroll"><table><thead><tr><th data-i18n="thPathogen">العامل الممرض</th><th data-i18n="thMetric">المؤشر</th><th data-i18n="thValue">القيمة</th><th data-i18n="thPeriod">الفترة</th><th data-i18n="thSource">المصدر / النطاق</th><th data-i18n="thFetched">وقت الجلب</th></tr></thead><tbody id="dataRows"><tr><td colspan="6" class="empty">—</td></tr></tbody></table></div></section>
+ <section class="panel table-panel" id="records"><div class="table-scroll"><table><thead><tr><th data-i18n="thPathogen">العامل الممرض</th><th data-i18n="thMetric">المؤشر</th><th data-i18n="thValue">القيمة</th><th data-i18n="thPeriod">الفترة</th><th data-i18n="thSource">المصدر / النطاق</th><th data-i18n="thFetched">وقت الجلب</th></tr></thead><tbody id="dataRows"><tr><td colspan="6" class="empty">—</td></tr></tbody></table></div></section>
  <div class="sectionhead"><div><h2 data-i18n="sourcesTitle">المصادر الرسمية</h2><p data-i18n="sourcesSub">تمييز واضح بين البيانات المتصلة وروابط الجهات الخارجية</p></div></div>
- <section class="sources-grid">
+ <section class="sources-grid" id="sources">
   <article class="panel source-card"><h3>Centers for Disease Control and Prevention</h3><p data-i18n="cdcDesc">مصدر البيانات المتصل حاليًا: إيجابية اختبارات الفيروسات التنفسية في الولايات المتحدة.</p><div class="source-meta"><span class="tag" data-i18n="connected">متصل عبر API</span> · US · Weekly</div><a href="https://data.cdc.gov/d/seuz-s2cv" target="_blank" rel="noopener">CDC dataset ↗</a></article>
   <article class="panel source-card"><h3>WHO FluNet</h3><p data-i18n="fluNetDesc">منصة منظمة الصحة العالمية لترصد فيروسات الإنفلونزا عالميًا.</p><div class="source-meta"><span class="tag external" data-i18n="external">رابط خارجي</span></div><a href="https://www.who.int/tools/flunet" target="_blank" rel="noopener">WHO FluNet ↗</a></article>
   <article class="panel source-card"><h3>WHO RespiMart</h3><p data-i18n="respiDesc">بيانات ترصد الإنفلونزا وRSV وSARS-CoV-2.</p><div class="source-meta"><span class="tag external" data-i18n="external">رابط خارجي</span></div><a href="https://www.who.int/tools/respimart" target="_blank" rel="noopener">WHO RespiMart ↗</a></article>
