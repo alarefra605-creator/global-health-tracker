@@ -435,7 +435,7 @@ async function loadData(){
   $("connectionText").textContent=tr("offline");$("statusDot").className="dot bad";$("cdcStatus").textContent=tr("offline");$("updatedAt").textContent="—";render([]);
  }finally{btn.disabled=false}
 }
-$("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";applyLanguage()});
+$("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";applyLanguage();loadNews();loadSyncStatus()});
 $("refreshBtn").addEventListener("click",loadData);
 $("pathogenSelect").addEventListener("change",updateChart);
 applyLanguage();initMap();initChart();initSurveillanceMap();loadData();loadSurveillance();loadNews();loadSyncStatus();$("surveillancePathogen").addEventListener("change",renderSurveillanceMap);
