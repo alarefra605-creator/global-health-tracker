@@ -73,16 +73,17 @@ export async function runSource(env, source, operation) {
   const inserted = await env.DB.prepare(
     "INSERT INTO sync_log (source,fetched_at,records,status) VALUES (?,?,?,?)"
   ).bind(source, started, 0, "running").run();
-  const row = await env.DB.prepare("SELECT id FROM sync_log ORDER BY id DESC LIMIT 1").first();
+  const logId = inserted.meta?.last_row_id;
+  if (logId == null) throw new Error("Unable to identify sync_log record");
   try {
     const records = Number(await operation() || 0);
     await env.DB.prepare("UPDATE sync_log SET fetched_at=?,records=?,status=? WHERE id=?")
-      .bind(new Date().toISOString(), records, "success", row.id).run();
+      .bind(new Date().toISOString(), records, "success", logId).run();
     return records;
   } catch (error) {
     const message = String(error?.message || error).slice(0, 400);
     await env.DB.prepare("UPDATE sync_log SET fetched_at=?,records=?,status=? WHERE id=?")
-      .bind(new Date().toISOString(), 0, "error: " + message, row.id).run();
+      .bind(new Date().toISOString(), 0, "error: " + message, logId).run();
     return 0;
   }
 }
@@ -163,6 +164,7 @@ export function selectECDCRows(csvText) {
     if (col(name) < 0) throw new Error("ECDC dataset schema missing " + name);
   }
   const unique = new Map();
+  const conflictedKeys = new Set();
   let conflicts = 0;
   for (const fields of iterator) {
     const get = name => col(name) < 0 ? "" : String(fields[col(name)] ?? "").trim();
@@ -178,9 +180,14 @@ export function selectECDCRows(csvText) {
     if (subtype && subtype.toLowerCase() !== "total" && subtype.toLowerCase() !== pathogen.toLowerCase() &&
         subtype.toLowerCase() !== pathogenType.toLowerCase()) continue;
     const key = [country,pathogen,indicator,period].join("|");
+    if (conflictedKeys.has(key)) continue;
     const row = [country,pathogen,indicator,period,value,indicator === "positivity" ? "percent" : "tests_or_detections"];
     if (unique.has(key)) {
-      if (unique.get(key)[4] !== value) { conflicts++; unique.delete(key); }
+      if (unique.get(key)[4] !== value) {
+        conflicts++;
+        unique.delete(key);
+        conflictedKeys.add(key);
+      }
       continue;
     }
     unique.set(key,row);
