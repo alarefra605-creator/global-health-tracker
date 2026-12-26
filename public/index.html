@@ -184,6 +184,26 @@ a:hover{color:#b2f5ff}
 .news-item h3{font-size:13px;line-height:1.6;margin:0 0 7px}.news-item p{font-size:11px;line-height:1.8;color:var(--muted);margin:0 0 8px}
 .news-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:10px}.news-meta a{font-weight:750}
 @media(max-width:620px){.surveillance-map{height:330px}.news-list{grid-template-columns:1fr}}
+
+/* Lightweight animated surveillance globe */
+.hero{isolation:isolate;min-height:230px}
+.hero-globe{position:absolute;inset-inline-end:clamp(185px,27%,390px);top:50%;width:230px;height:230px;transform:translateY(-50%);z-index:0;pointer-events:none;opacity:.88}
+.hero-copy,.hero-meta{z-index:2!important}
+.globe-sphere{position:absolute;inset:18px;filter:drop-shadow(0 0 24px rgba(48,211,204,.2));animation:globeFloat 8s ease-in-out infinite}
+.globe-sphere svg{width:100%;height:100%;overflow:visible;animation:globeRotate 34s linear infinite;transform-origin:50% 50%}
+.globe-orbit{position:absolute;inset:0;border:1px solid rgba(101,222,222,.22);border-radius:50%;transform:rotate(-24deg) scaleY(.34)}
+.orbit-two{inset:18px -12px;border-color:rgba(105,168,255,.2);transform:rotate(58deg) scaleY(.42)}
+.globe-node{filter:drop-shadow(0 0 5px #70fff0);transform-box:fill-box;transform-origin:center;animation:nodePulse 2.8s ease-in-out infinite}
+.node-b{animation-delay:.7s}.node-c{animation-delay:1.3s}.node-d{animation-delay:1.9s}
+.globe-signal{position:absolute;width:8px;height:8px;border-radius:50%;background:#72fff0;box-shadow:0 0 12px 4px rgba(76,231,218,.4);top:24%;inset-inline-start:25%;animation:signalPulse 3.2s ease-out infinite}
+.signal-b{top:67%;inset-inline-start:72%;animation-delay:1.6s;background:#8bbcff;box-shadow:0 0 12px 4px rgba(105,168,255,.35)}
+@keyframes globeRotate{to{transform:rotate(360deg)}}
+@keyframes globeFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes nodePulse{0%,100%{opacity:.55;transform:scale(.8)}50%{opacity:1;transform:scale(1.7)}}
+@keyframes signalPulse{0%{opacity:.9;transform:scale(.55)}75%,100%{opacity:0;transform:scale(3.2)}}
+@media(max-width:760px){.hero{padding-inline:18px}.hero-globe{inset-inline-end:-38px;top:50%;opacity:.28;transform:translateY(-50%) scale(.9)}.hero-copy,.hero-meta{position:relative}.hero-copy{max-width:100%;padding-inline-end:18px}.hero-meta{background:rgba(4,19,30,.62)}}
+@media(prefers-reduced-motion:reduce){.globe-sphere,.globe-sphere svg,.globe-node,.globe-signal{animation:none!important}.globe-orbit{opacity:.5}}
+
 </style>
 </head>
 <body>
@@ -194,7 +214,7 @@ a:hover{color:#b2f5ff}
 <nav class="shell dashboard-nav" aria-label="Dashboard sections"><a href="#overview">Overview</a><a href="#indicators">Indicators</a><a href="#map">Global reference map</a><a href="#trends">Trends</a><a href="#records">Data records</a><a href="#sources">Sources</a><span class="nav-live">SURVEILLANCE DASHBOARD</span></nav>
 <main class="shell" id="overview">
  <div class="eyebrow" data-i18n="eyebrow">GLOBAL HEALTH INTELLIGENCE</div>
- <section class="hero"><div><h1 data-i18n="headline">رصد صحي عالمي، بمصادر موثوقة</h1><p data-i18n="intro">متابعة مؤشرات الأمراض المعدية والفيروسات التنفسية من قواعد البيانات والجهات الصحية الرسمية، مع توضيح نطاق كل مصدر وحدود بياناته.</p></div><div class="hero-meta"><span data-i18n="lastUpdate">آخر تحديث مسجل</span><strong id="updatedAt">—</strong></div></section>
+ <section class="hero"><div class="hero-globe" aria-hidden="true"><div class="globe-orbit orbit-one"></div><div class="globe-orbit orbit-two"></div><div class="globe-sphere"><svg viewBox="0 0 240 240" role="presentation" focusable="false"><defs><clipPath id="globeClip"><circle cx="120" cy="120" r="91"/></clipPath><radialGradient id="globeFill" cx="34%" cy="28%"><stop offset="0" stop-color="#1b8290" stop-opacity=".82"/><stop offset=".58" stop-color="#12506b" stop-opacity=".9"/><stop offset="1" stop-color="#081b35" stop-opacity=".98"/></radialGradient></defs><circle cx="120" cy="120" r="91" fill="url(#globeFill)" stroke="#6ce8df" stroke-opacity=".72" stroke-width="1.5"/><g clip-path="url(#globeClip)" fill="none" stroke="#8debe2" stroke-opacity=".34" stroke-width="1.1"><ellipse cx="120" cy="120" rx="39" ry="91"/><ellipse cx="120" cy="120" rx="72" ry="91"/><path d="M29 120h182M39 82q81 35 162 0M39 158q81-35 162 0"/><path d="M48 55q72 28 144 0M48 185q72-28 144 0"/></g><g fill="#70fff0"><circle class="globe-node node-a" cx="88" cy="83" r="3.4"/><circle class="globe-node node-b" cx="153" cy="105" r="3.2"/><circle class="globe-node node-c" cx="119" cy="151" r="3.1"/><circle class="globe-node node-d" cx="171" cy="145" r="2.5"/></g></svg></div><div class="globe-signal signal-a"></div><div class="globe-signal signal-b"></div></div><div class="hero-copy"><h1 data-i18n="headline">رصد صحي عالمي، بمصادر موثوقة</h1><p data-i18n="intro">متابعة مؤشرات الأمراض المعدية والفيروسات التنفسية من قواعد البيانات والجهات الصحية الرسمية، مع توضيح نطاق كل مصدر وحدود بياناته.</p></div><div class="hero-meta"><span data-i18n="lastUpdate">آخر تحديث مسجل</span><strong id="updatedAt">—</strong></div></section>
  <div class="statusline"><span class="dot" id="statusDot"></span><span id="connectionText" data-i18n="connecting">جارٍ الاتصال بالخادم...</span><span>·</span><span data-i18n="apiLabel">واجهة البيانات</span><b dir="ltr">/api/indicators</b></div>
  <div class="notice" data-i18n="notice">تنبيه منهجي: مؤشرات إيجابية الاختبارات تعكس نتائج شبكة مختبرات الترصد، ولا تمثل إجمالي الإصابات أو انتشار المرض بين جميع السكان. البيانات الأمريكية المعروضة ليست تقديرًا عالميًا.</div>
  <div class="sectionhead"><div><h2 data-i18n="indicatorsTitle">مؤشرات الترصد التنفسي</h2><p data-i18n="indicatorsSub">أحدث قراءة متاحة في قاعدة البيانات المتصلة</p></div><span class="subtle" id="recordCount">—</span></div>
