@@ -16,7 +16,7 @@ A public Arabic/English infectious-disease surveillance dashboard built on Cloud
 
 - CDC records cover the United States only.
 - WHO FluNet covers country/area-level influenza virological surveillance reported by national laboratories. It is not a complete count of all influenza infections.
-- ECDC ERVISS covers the European surveillance reporting scope, not the whole world. The ECDC repository currently carries a notice about inconsistencies after its reporting-system transition and a pause in downloadable GitHub data updates; always inspect the latest observation period before interpreting freshness.
+- ECDC ERVISS covers the European surveillance reporting scope, not the whole world. The ECDC repository announced that publication resumed on 26 June 2026 after the transition from TESSy to EpiPulse Cases. Because the reporting system changed, inspect the latest observation period and source metadata before interpreting freshness or comparing historical values.
 - Test positivity, detections, tests and specimens are distinct indicators and must not be combined or described as total cases.
 - The map is a country-level visualization of ECDC sentinel test positivity only. It is not a map of individual cases, outbreak coordinates, or global disease prevalence.
 - WHO/ECDC RSS entries are marked as official-source publications. An official publication is not automatically a verified outbreak alert.
