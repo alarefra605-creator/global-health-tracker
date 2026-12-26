@@ -194,18 +194,24 @@ export function selectECDCRows(csvText) {
 export async function saveSurveillance(env, source, sourceUrl, rows) {
   const now = new Date().toISOString();
   let changed = 0;
-  for (const row of rows) {
+  for (let i = 0; i < rows.length; i += 500) {
+    const chunk = rows.slice(i, i + 500);
     const result = await env.DB.prepare(
-      `INSERT INTO surveillance_records
+      \`INSERT INTO surveillance_records
        (source,country,pathogen,indicator,period,value,unit,source_url,fetched_at)
-       VALUES (?,?,?,?,?,?,?,?,?)
+       SELECT ?1,
+         json_extract(j.value,'$[0]'), json_extract(j.value,'$[1]'),
+         json_extract(j.value,'$[2]'), json_extract(j.value,'$[3]'),
+         json_extract(j.value,'$[4]'), json_extract(j.value,'$[5]'),
+         ?2, ?3
+       FROM json_each(?4) AS j
        ON CONFLICT(source,country,pathogen,indicator,period)
-       DO UPDATE SET value=excluded.value,unit=excluded.unit,source_url=excluded.source_url,
-         fetched_at=excluded.fetched_at
+       DO UPDATE SET value=excluded.value,unit=excluded.unit,
+         source_url=excluded.source_url,fetched_at=excluded.fetched_at
        WHERE surveillance_records.value IS NOT excluded.value
           OR surveillance_records.unit IS NOT excluded.unit
-          OR surveillance_records.source_url IS NOT excluded.source_url`
-    ).bind(source,row[0],row[1],row[2],row[3],row[4],row[5],sourceUrl,now).run();
+          OR surveillance_records.source_url IS NOT excluded.source_url\`
+    ).bind(source, sourceUrl, now, JSON.stringify(chunk)).run();
     changed += Number(result.meta?.changes || 0);
   }
   return changed;
