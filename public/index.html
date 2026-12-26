@@ -174,6 +174,16 @@ a:hover{color:#b2f5ff}
  .metric:nth-child(1),.metric:nth-child(2),.metric:nth-child(3),.metric:nth-child(4){border-top-width:2px}
 }
 
+
+.surveillance-map{height:430px;border:1px solid rgba(91,157,210,.32);border-radius:11px;overflow:hidden;background:#0a1b29}
+.map-legend{display:flex;gap:18px;flex-wrap:wrap;margin:12px 2px 4px;color:var(--muted);font-size:11px}
+.map-legend span{display:flex;align-items:center;gap:7px}.map-legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.legend-low{background:#36b89a}.legend-mid{background:#e8b34f}.legend-high{background:#e36b73}
+.news-panel{padding:6px 18px}.news-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+.news-item{padding:15px 2px;border-bottom:1px solid rgba(111,157,202,.16);min-width:0}
+.news-item h3{font-size:13px;line-height:1.6;margin:0 0 7px}.news-item p{font-size:11px;line-height:1.8;color:var(--muted);margin:0 0 8px}
+.news-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:10px}.news-meta a{font-weight:750}
+@media(max-width:620px){.surveillance-map{height:330px}.news-list{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -210,6 +220,19 @@ a:hover{color:#b2f5ff}
  <article class="panel chart-panel" id="trends"><div class="chart-wrap"><canvas id="trendChart"></canvas></div><p class="mapnote" data-i18n="chartNote">القيم كما وردت من المصدر بوحدة النسبة المئوية. لا يتم استكمال الفترات المفقودة أو إنشاء قيم تقديرية.</p></article>
  <div class="sectionhead"><div><h2 data-i18n="tableTitle">سجل المؤشرات</h2><p data-i18n="tableSub">البيانات المستلمة من CDC والمخزنة في D1</p></div></div>
  <section class="panel table-panel" id="records"><div class="table-scroll"><table><thead><tr><th data-i18n="thPathogen">العامل الممرض</th><th data-i18n="thMetric">المؤشر</th><th data-i18n="thValue">القيمة</th><th data-i18n="thPeriod">الفترة</th><th data-i18n="thSource">المصدر / النطاق</th><th data-i18n="thFetched">وقت الجلب</th></tr></thead><tbody id="dataRows"><tr><td colspan="6" class="empty">—</td></tr></tbody></table></div></section>
+
+ <div class="sectionhead"><div><h2 data-i18n="globalMapTitle">خريطة مؤشرات الترصد حسب الدولة</h2><p data-i18n="globalMapSub">تعرض أحدث إيجابية اختبارات ECDC لكل دولة عند توفر سجل مطابق</p></div></div>
+ <section class="panel map-panel" id="country-surveillance">
+  <div class="panel-title"><h3 data-i18n="countryMapHeading">خريطة إيجابية الاختبارات في أوروبا</h3><select id="surveillancePathogen" aria-label="Pathogen"><option value="Influenza">Influenza</option><option value="SARS-CoV-2">SARS-CoV-2</option><option value="RSV">RSV</option></select></div>
+  <div id="surveillanceMap" class="surveillance-map"></div>
+  <p class="mapnote" id="surveillanceMapNote" data-i18n="countryMapNote">المناطق الملونة مبنية على سجلات ECDC الرسمية على مستوى الدولة، وليست مواقع حالات فردية. الدول التي لا تتوفر لها بيانات ستظل بلا تلوين.</p>
+  <div class="map-legend"><span><i class="legend-low"></i><span data-i18n="lowPositivity">أقل من 10%</span></span><span><i class="legend-mid"></i><span data-i18n="midPositivity">10–20%</span></span><span><i class="legend-high"></i><span data-i18n="highPositivity">أكثر من 20%</span></span></div>
+  <p class="mapnote" id="surveillanceMapStatus">—</p>
+ </section>
+ <div class="sectionhead"><div><h2 data-i18n="newsTitle">آخر التحديثات الصحية الرسمية</h2><p data-i18n="newsSub">منشورات WHO وECDC الرسمية؛ النشر الرسمي لا يعني وحده تأكيد تفشٍ جديد</p></div></div>
+ <section class="panel news-panel" id="health-news"><div id="newsList" class="news-list"><p class="empty" data-i18n="loading">جارٍ تحميل البيانات...</p></div></section>
+ <div class="sectionhead"><div><h2 data-i18n="countryRecordsTitle">سجلات الترصد حسب الدولة</h2><p data-i18n="countryRecordsSub">بيانات WHO FluNet وECDC ERVISS مع إظهار المصدر والفترة</p></div></div>
+ <section class="panel table-panel"><div class="table-scroll"><table><thead><tr><th data-i18n="sourceLabel">المصدر</th><th data-i18n="countryLabel">الدولة</th><th data-i18n="pathogenLabel">العامل الممرض</th><th data-i18n="indicatorLabel">المؤشر</th><th data-i18n="valueLabel">القيمة</th><th data-i18n="periodLabel">الفترة</th></tr></thead><tbody id="surveillanceRows"><tr><td colspan="6" class="empty">—</td></tr></tbody></table></div></section>
  <div class="sectionhead"><div><h2 data-i18n="sourcesTitle">المصادر الرسمية</h2><p data-i18n="sourcesSub">تمييز واضح بين البيانات المتصلة وروابط الجهات الخارجية</p></div></div>
  <section class="sources-grid" id="sources">
   <article class="panel source-card"><h3>Centers for Disease Control and Prevention</h3><p data-i18n="cdcDesc">مصدر البيانات المتصل حاليًا: إيجابية اختبارات الفيروسات التنفسية في الولايات المتحدة.</p><div class="source-meta"><span class="tag" data-i18n="connected">متصل عبر API</span> · US · Weekly</div><a href="https://data.cdc.gov/d/seuz-s2cv" target="_blank" rel="noopener">CDC dataset ↗</a></article>
@@ -225,10 +248,10 @@ a:hover{color:#b2f5ff}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
 const I18N={
- ar:{brandTag:"منصة رصد المؤشرات الصحية العالمية",refresh:"تحديث البيانات",eyebrow:"GLOBAL HEALTH INTELLIGENCE",headline:"رصد صحي عالمي، بمصادر موثوقة",intro:"متابعة مؤشرات الأمراض المعدية والفيروسات التنفسية من قواعد البيانات والجهات الصحية الرسمية، مع توضيح نطاق كل مصدر وحدود بياناته.",lastUpdate:"آخر تحديث مسجل",connecting:"جارٍ الاتصال بالخادم...",apiLabel:"واجهة البيانات",notice:"تنبيه منهجي: مؤشرات إيجابية الاختبارات تعكس نتائج شبكة مختبرات الترصد، ولا تمثل إجمالي الإصابات أو انتشار المرض بين جميع السكان. البيانات الأمريكية المعروضة ليست تقديرًا عالميًا.",indicatorsTitle:"مؤشرات الترصد التنفسي",indicatorsSub:"أحدث قراءة متاحة في قاعدة البيانات المتصلة",influenza:"الإنفلونزا",recordsMetric:"سجلات المصدر المخزنة",recordsFoot:"عدد السجلات المعادة من API، وليس عدد الإصابات",mapTitle:"الخريطة المرجعية للمؤسسات الصحية",mapSub:"مواقع المؤسسات فقط — لا تعرض مواقع الإصابات أو التفشيات",mapPanelTitle:"المؤسسات الصحية المرجعية",mapAttribution:"OpenStreetMap · Leaflet",mapNote:"العلامات تمثل مواقع مقار المؤسسات، وليست مؤشرات جغرافية للعدوى. الخريطة © OpenStreetMap contributors.",legendTitle:"دليل الخريطة",whoLegend:"WHO — جنيف، سويسرا",cdcLegend:"CDC — أتلانتا، الولايات المتحدة",ecdcLegend:"ECDC — ستوكهولم، السويد",connectivityTitle:"حالة اتصال المصادر",external:"رابط خارجي",trendTitle:"الاتجاهات الزمنية",trendSub:"رسم من السجلات الفعلية التي يعيدها API فقط",chartNote:"القيم كما وردت من المصدر بوحدة النسبة المئوية. لا يتم استكمال الفترات المفقودة أو إنشاء قيم تقديرية.",tableTitle:"سجل المؤشرات",tableSub:"البيانات المستلمة من CDC والمخزنة في D1",thPathogen:"العامل الممرض",thMetric:"المؤشر",thValue:"القيمة",thPeriod:"الفترة",thSource:"المصدر / النطاق",thFetched:"وقت الجلب",sourcesTitle:"المصادر الرسمية",sourcesSub:"تمييز واضح بين البيانات المتصلة وروابط الجهات الخارجية",cdcDesc:"مصدر البيانات المتصل حاليًا: إيجابية اختبارات الفيروسات التنفسية في الولايات المتحدة.",connected:"متصل عبر API",fluNetDesc:"منصة منظمة الصحة العالمية لترصد فيروسات الإنفلونزا عالميًا.",respiDesc:"بيانات ترصد الإنفلونزا وRSV وSARS-CoV-2.",ervissDesc:"نظام المراقبة الأوروبي للأمراض التنفسية.",cdcRespDesc:"لوحات CDC الرسمية لمتابعة نشاط الفيروسات التنفسية.",whoDesc:"منظمة الصحة العالمية — المرجع الدولي للصحة العامة.",footerNote:"مشروع معلوماتي مستقل، وليس أداة تشخيص طبي.",footerData:"البيانات تخضع لتعريفات وتغطية كل مصدر وتاريخ نشره.",live:"الخادم متصل",offline:"تعذر الاتصال بالخادم",noData:"لا توجد سجلات متاحة في قاعدة البيانات",loading:"جارٍ تحميل البيانات...",positivity:"إيجابية الاختبارات",us:"الولايات المتحدة",count:"سجل",chartEmpty:"لا توجد بيانات كافية للرسم",week:"أسبوع الانتهاء",percent:"إيجابية الاختبارات (%)",unknown:"غير محدد"},
- en:{brandTag:"Global health surveillance intelligence",refresh:"Refresh data",eyebrow:"GLOBAL HEALTH INTELLIGENCE",headline:"Global health surveillance, grounded in evidence",intro:"Track infectious disease and respiratory virus indicators from official public-health sources, with transparent geographic coverage and data limitations.",lastUpdate:"Last recorded update",connecting:"Connecting to server...",apiLabel:"Data API",notice:"Methodological note: test positivity reflects results from surveillance laboratory networks. It is not a count of all infections or population prevalence. The displayed CDC data cover the United States, not the world.",indicatorsTitle:"Respiratory surveillance indicators",indicatorsSub:"Latest observations available in the connected database",influenza:"Influenza",recordsMetric:"Stored source records",recordsFoot:"Records returned by the API, not infection counts",mapTitle:"Reference health institutions map",mapSub:"Institution locations only — not infection or outbreak locations",mapPanelTitle:"Reference health institutions",mapAttribution:"OpenStreetMap · Leaflet",mapNote:"Markers show institutional headquarters, not geographic infection indicators. Map © OpenStreetMap contributors.",legendTitle:"Map legend",whoLegend:"WHO — Geneva, Switzerland",cdcLegend:"CDC — Atlanta, United States",ecdcLegend:"ECDC — Stockholm, Sweden",connectivityTitle:"Source connection status",external:"External link",trendTitle:"Time-series trends",trendSub:"Chart uses only actual records returned by the API",chartNote:"Values are displayed in the source's percentage unit. Missing periods are not interpolated and no estimates are generated.",tableTitle:"Indicator records",tableSub:"CDC data received and stored in D1",thPathogen:"Pathogen",thMetric:"Metric",thValue:"Value",thPeriod:"Period",thSource:"Source / coverage",thFetched:"Fetched at",sourcesTitle:"Official sources",sourcesSub:"Clear distinction between connected datasets and external references",cdcDesc:"Currently connected dataset: respiratory virus test positivity in the United States.",connected:"Connected via API",fluNetDesc:"WHO platform for global influenza virological surveillance.",respiDesc:"Surveillance data for influenza, RSV and SARS-CoV-2.",ervissDesc:"European Respiratory Virus Surveillance Summary.",cdcRespDesc:"Official CDC dashboards tracking respiratory virus activity.",whoDesc:"World Health Organization — international public-health reference.",footerNote:"Independent information project, not a medical diagnostic tool.",footerData:"Data follow each source's definitions, coverage and publication date.",live:"Server connected",offline:"Server connection unavailable",noData:"No records available in the database",loading:"Loading data...",positivity:"Test positivity",us:"United States",count:"records",chartEmpty:"Not enough data to plot",week:"Week ending",percent:"Test positivity (%)",unknown:"Unknown"}
+ ar:{brandTag:"منصة رصد المؤشرات الصحية العالمية",refresh:"تحديث البيانات",eyebrow:"GLOBAL HEALTH INTELLIGENCE",headline:"رصد صحي عالمي، بمصادر موثوقة",intro:"متابعة مؤشرات الأمراض المعدية والفيروسات التنفسية من قواعد البيانات والجهات الصحية الرسمية، مع توضيح نطاق كل مصدر وحدود بياناته.",lastUpdate:"آخر تحديث مسجل",connecting:"جارٍ الاتصال بالخادم...",apiLabel:"واجهة البيانات",notice:"تنبيه منهجي: مؤشرات إيجابية الاختبارات تعكس نتائج شبكة مختبرات الترصد، ولا تمثل إجمالي الإصابات أو انتشار المرض بين جميع السكان. البيانات الأمريكية المعروضة ليست تقديرًا عالميًا.",indicatorsTitle:"مؤشرات الترصد التنفسي",indicatorsSub:"أحدث قراءة متاحة في قاعدة البيانات المتصلة",influenza:"الإنفلونزا",recordsMetric:"سجلات المصدر المخزنة",recordsFoot:"عدد السجلات المعادة من API، وليس عدد الإصابات",mapTitle:"الخريطة المرجعية للمؤسسات الصحية",mapSub:"مواقع المؤسسات فقط — لا تعرض مواقع الإصابات أو التفشيات",mapPanelTitle:"المؤسسات الصحية المرجعية",mapAttribution:"OpenStreetMap · Leaflet",mapNote:"العلامات تمثل مواقع مقار المؤسسات، وليست مؤشرات جغرافية للعدوى. الخريطة © OpenStreetMap contributors.",legendTitle:"دليل الخريطة",whoLegend:"WHO — جنيف، سويسرا",cdcLegend:"CDC — أتلانتا، الولايات المتحدة",ecdcLegend:"ECDC — ستوكهولم، السويد",connectivityTitle:"حالة اتصال المصادر",external:"رابط خارجي",trendTitle:"الاتجاهات الزمنية",trendSub:"رسم من السجلات الفعلية التي يعيدها API فقط",chartNote:"القيم كما وردت من المصدر بوحدة النسبة المئوية. لا يتم استكمال الفترات المفقودة أو إنشاء قيم تقديرية.",tableTitle:"سجل المؤشرات",tableSub:"البيانات المستلمة من CDC والمخزنة في D1",thPathogen:"العامل الممرض",thMetric:"المؤشر",thValue:"القيمة",thPeriod:"الفترة",thSource:"المصدر / النطاق",thFetched:"وقت الجلب",sourcesTitle:"المصادر الرسمية",sourcesSub:"تمييز واضح بين البيانات المتصلة وروابط الجهات الخارجية",cdcDesc:"مصدر البيانات المتصل حاليًا: إيجابية اختبارات الفيروسات التنفسية في الولايات المتحدة.",connected:"متصل عبر API",fluNetDesc:"منصة منظمة الصحة العالمية لترصد فيروسات الإنفلونزا عالميًا.",respiDesc:"بيانات ترصد الإنفلونزا وRSV وSARS-CoV-2.",ervissDesc:"نظام المراقبة الأوروبي للأمراض التنفسية.",cdcRespDesc:"لوحات CDC الرسمية لمتابعة نشاط الفيروسات التنفسية.",whoDesc:"منظمة الصحة العالمية — المرجع الدولي للصحة العامة.",footerNote:"مشروع معلوماتي مستقل، وليس أداة تشخيص طبي.",footerData:"البيانات تخضع لتعريفات وتغطية كل مصدر وتاريخ نشره.",live:"الخادم متصل",offline:"تعذر الاتصال بالخادم",noData:"لا توجد سجلات متاحة في قاعدة البيانات",loading:"جارٍ تحميل البيانات...",positivity:"إيجابية الاختبارات",us:"الولايات المتحدة",count:"سجل",chartEmpty:"لا توجد بيانات كافية للرسم",week:"أسبوع الانتهاء",percent:"إيجابية الاختبارات (%)",globalMapTitle:"خريطة مؤشرات الترصد حسب الدولة",globalMapSub:"أحدث إيجابية اختبارات ECDC لكل دولة عند توفر سجل مطابق",countryMapHeading:"خريطة إيجابية الاختبارات في أوروبا",countryMapNote:"المناطق الملونة مبنية على سجلات ECDC الرسمية على مستوى الدولة، وليست مواقع حالات فردية. الدول التي لا تتوفر لها بيانات ستظل بلا تلوين.",lowPositivity:"أقل من 10%",midPositivity:"10–20%",highPositivity:"أكثر من 20%",newsTitle:"آخر التحديثات الصحية الرسمية",newsSub:"منشورات WHO وECDC الرسمية؛ النشر الرسمي لا يعني وحده تأكيد تفشٍ جديد",countryRecordsTitle:"سجلات الترصد حسب الدولة",countryRecordsSub:"بيانات WHO FluNet وECDC ERVISS مع إظهار المصدر والفترة",sourceLabel:"المصدر",countryLabel:"الدولة",pathogenLabel:"العامل الممرض",indicatorLabel:"المؤشر",valueLabel:"القيمة",periodLabel:"الفترة",officialSource:"مصدر رسمي",noNews:"لا توجد تحديثات صحية متاحة حاليًا",noSurveillance:"لا توجد سجلات ترصد متاحة",mapUnavailable:"تعذر تحميل الخريطة أو بيانات ECDC",matchedCountries:"عدد الدول ذات السجلات المطابقة",unknown:"غير محدد"},
+ en:{brandTag:"Global health surveillance intelligence",refresh:"Refresh data",eyebrow:"GLOBAL HEALTH INTELLIGENCE",headline:"Global health surveillance, grounded in evidence",intro:"Track infectious disease and respiratory virus indicators from official public-health sources, with transparent geographic coverage and data limitations.",lastUpdate:"Last recorded update",connecting:"Connecting to server...",apiLabel:"Data API",notice:"Methodological note: test positivity reflects results from surveillance laboratory networks. It is not a count of all infections or population prevalence. The displayed CDC data cover the United States, not the world.",indicatorsTitle:"Respiratory surveillance indicators",indicatorsSub:"Latest observations available in the connected database",influenza:"Influenza",recordsMetric:"Stored source records",recordsFoot:"Records returned by the API, not infection counts",mapTitle:"Reference health institutions map",mapSub:"Institution locations only — not infection or outbreak locations",mapPanelTitle:"Reference health institutions",mapAttribution:"OpenStreetMap · Leaflet",mapNote:"Markers show institutional headquarters, not geographic infection indicators. Map © OpenStreetMap contributors.",legendTitle:"Map legend",whoLegend:"WHO — Geneva, Switzerland",cdcLegend:"CDC — Atlanta, United States",ecdcLegend:"ECDC — Stockholm, Sweden",connectivityTitle:"Source connection status",external:"External link",trendTitle:"Time-series trends",trendSub:"Chart uses only actual records returned by the API",chartNote:"Values are displayed in the source's percentage unit. Missing periods are not interpolated and no estimates are generated.",tableTitle:"Indicator records",tableSub:"CDC data received and stored in D1",thPathogen:"Pathogen",thMetric:"Metric",thValue:"Value",thPeriod:"Period",thSource:"Source / coverage",thFetched:"Fetched at",sourcesTitle:"Official sources",sourcesSub:"Clear distinction between connected datasets and external references",cdcDesc:"Currently connected dataset: respiratory virus test positivity in the United States.",connected:"Connected via API",fluNetDesc:"WHO platform for global influenza virological surveillance.",respiDesc:"Surveillance data for influenza, RSV and SARS-CoV-2.",ervissDesc:"European Respiratory Virus Surveillance Summary.",cdcRespDesc:"Official CDC dashboards tracking respiratory virus activity.",whoDesc:"World Health Organization — international public-health reference.",footerNote:"Independent information project, not a medical diagnostic tool.",footerData:"Data follow each source's definitions, coverage and publication date.",live:"Server connected",offline:"Server connection unavailable",noData:"No records available in the database",loading:"Loading data...",positivity:"Test positivity",us:"United States",count:"records",chartEmpty:"Not enough data to plot",week:"Week ending",percent:"Test positivity (%)",globalMapTitle:"Country-level surveillance map",globalMapSub:"Latest ECDC test positivity by country where a matching record exists",countryMapHeading:"European test-positivity map",countryMapNote:"Shading uses official ECDC country-level records, not individual case locations. Countries without matching data remain unshaded.",lowPositivity:"Below 10%",midPositivity:"10–20%",highPositivity:"Above 20%",newsTitle:"Latest official health updates",newsSub:"Official WHO and ECDC publications; publication by an official source alone does not confirm a new outbreak",countryRecordsTitle:"Country-level surveillance records",countryRecordsSub:"WHO FluNet and ECDC ERVISS data with source and period",sourceLabel:"Source",countryLabel:"Country",pathogenLabel:"Pathogen",indicatorLabel:"Indicator",valueLabel:"Value",periodLabel:"Period",officialSource:"Official source",noNews:"No health updates currently available",noSurveillance:"No surveillance records available",mapUnavailable:"Unable to load map or ECDC data",matchedCountries:"Countries with matching records",unknown:"Unknown"}
 };
-let lang="ar",records=[],chart=null,map=null;
+let lang="ar",records=[],chart=null,map=null,surveillanceMap=null,countryLayer=null,surveillanceRows=[];
 const $=id=>document.getElementById(id);
 function tr(key){return I18N[lang][key]||key}
 function applyLanguage(){
@@ -287,6 +310,68 @@ function initChart(){
  chart=new Chart(ctx,{type:"line",data:{labels:[],datasets:[{label:tr("positivity"),data:[],borderColor:"#43cbb7",backgroundColor:"rgba(67,203,183,.12)",borderWidth:2,pointRadius:2,pointHoverRadius:5,tension:0.2,fill:true,spanGaps:false}]},options:{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:"index"},plugins:{legend:{labels:{color:"#b7cbd7",usePointStyle:true,textDirection:lang==="ar"?"rtl":"ltr"}},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+": "+fmtPercent(ctx.raw)}}},scales:{x:{ticks:{color:"#8fa9ba",maxTicksLimit:9},grid:{color:"rgba(145,170,189,.08)"},title:{display:true,text:tr("week"),color:"#91aabd"}},y:{beginAtZero:true,ticks:{color:"#8fa9ba",callback:v=>v+"%"},grid:{color:"rgba(145,170,189,.08)"},title:{display:true,text:tr("percent"),color:"#91aabd"}}}}});
  updateChart();
 }
+
+async function loadSurveillance(){
+ try{
+  const response=await fetch("/api/surveillance?source=ECDC%20ERVISS&limit=2000",{cache:"no-store"});
+  if(!response.ok)throw new Error("API "+response.status);
+  const payload=await response.json();
+  surveillanceRows=payload.data||[];
+  renderSurveillanceTable(surveillanceRows);
+  renderSurveillanceMap();
+ }catch(error){
+  $("surveillanceMapStatus").textContent=tr("mapUnavailable");
+  $("surveillanceRows").innerHTML='<tr><td colspan="6" class="empty">'+tr("noSurveillance")+'</td></tr>';
+ }
+}
+function renderSurveillanceTable(rows){
+ const body=$("surveillanceRows");body.replaceChildren();
+ if(!rows.length){const trEl=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.className="empty";td.textContent=tr("noSurveillance");trEl.appendChild(td);body.appendChild(trEl);return}
+ rows.slice(0,100).forEach(r=>{
+  const trEl=document.createElement("tr");
+  [r.source,r.country,r.pathogen,r.indicator,(Number(r.value).toFixed(1)+(r.unit==="percent"?"%":"")),r.period].forEach(v=>{const td=document.createElement("td");td.textContent=v??"—";trEl.appendChild(td)});
+  body.appendChild(trEl);
+ });
+}
+function renderSurveillanceMap(){
+ if(!surveillanceMap||!window.L)return;
+ const pathogen=$("surveillancePathogen").value;
+ const byCountry=new Map();
+ surveillanceRows.filter(r=>r.indicator==="positivity"&&r.pathogen===pathogen&&r.unit==="percent")
+  .forEach(r=>{const old=byCountry.get(r.country);if(!old||String(r.period)>String(old.period))byCountry.set(r.country,r)});
+ if(!window.__countryGeoJSON){$("surveillanceMapStatus").textContent=tr("connecting");return}
+ if(countryLayer)countryLayer.remove();
+ const aliases={"Czechia":"Czech Republic","Türkiye":"Turkey","Slovakia":"Slovakia","The Netherlands":"Netherlands","Republic of Türkiye":"Turkey"};
+ const matchCountry=name=>byCountry.get(name)||byCountry.get(aliases[name]||"");
+ countryLayer=L.geoJSON(window.__countryGeoJSON,{
+  style:feature=>{
+   const name=feature.properties?.ADMIN||feature.properties?.name||"";
+   const item=matchCountry(name),v=item?Number(item.value):null;
+   const fill=!item?"#26394c":v<10?"#36b89a":v<=20?"#e8b34f":"#e36b73";
+   return {color:"#8ba4b8",weight:.45,fillColor:fill,fillOpacity:item?.72:.12};
+  },
+  onEachFeature:(feature,layer)=>{
+   const name=feature.properties?.ADMIN||feature.properties?.name||"";
+   const item=matchCountry(name);
+   if(item)layer.bindTooltip(name+" · "+Number(item.value).toFixed(1)+"% · "+item.period);
+  }
+ }).addTo(surveillanceMap);
+ const matched=[...byCountry.keys()].filter(name=>[...window.__countryGeoJSON.features].some(f=>(f.properties?.ADMIN||f.properties?.name||"").toLowerCase()===name.toLowerCase()||(aliases[f.properties?.ADMIN]||"").toLowerCase()===name.toLowerCase())).length;
+ const latest=[...byCountry.values()].sort((a,b)=>String(b.period).localeCompare(String(a.period)))[0]?.period||"—";
+ $("surveillanceMapStatus").textContent=tr("matchedCountries")+": "+matched+" · "+(lang==="ar"?"أحدث أسبوع":"Latest week")+": "+latest;
+}
+async function initSurveillanceMap(){
+ if(!window.L)return;
+ surveillanceMap=L.map("surveillanceMap",{scrollWheelZoom:false}).setView([52,12],3);
+ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:8,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(surveillanceMap);
+ try{
+  const response=await fetch("https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson");
+  if(!response.ok)throw new Error("GeoJSON "+response.status);
+  window.__countryGeoJSON=await response.json();
+  renderSurveillanceMap();
+ }catch(error){$("surveillanceMapStatus").textContent=tr("mapUnavailable")}
+ setTimeout(()=>surveillanceMap.invalidateSize(),300);
+}
 function initMap(){
  if(!window.L)return;
  map=L.map("worldMap",{scrollWheelZoom:false,worldCopyJump:true}).setView([28,18],2);
@@ -316,7 +401,7 @@ async function loadData(){
 $("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";applyLanguage()});
 $("refreshBtn").addEventListener("click",loadData);
 $("pathogenSelect").addEventListener("change",updateChart);
-applyLanguage();initMap();initChart();loadData();
+applyLanguage();initMap();initChart();initSurveillanceMap();loadData();loadSurveillance();$("surveillancePathogen").addEventListener("change",renderSurveillanceMap);
 </script>
 </body>
 </html>
