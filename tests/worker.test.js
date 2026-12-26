@@ -9,10 +9,13 @@ function fakeD1() {
   for (const f of ["0001_init.sql", "0002_surveillance_news.sql"]) {
     db.exec(readFileSync(new URL("../migrations/" + f, import.meta.url), "utf8"));
   }
-  const prepare = sql => ({ bind: (...a) => ({
-    first: async () => db.prepare(sql).get(...a),
-    run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...a).changes) } })
-  }) });
+  const prepare = sql => ({
+    first: async () => db.prepare(sql).get(),
+    bind: (...a) => ({
+      first: async () => db.prepare(sql).get(...a),
+      run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...a).changes) } })
+    })
+  });
   return { db, env: { DB: { prepare } } };
 }
 
