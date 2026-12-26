@@ -13,7 +13,10 @@ function fakeD1() {
     first: async () => db.prepare(sql).get(),
     bind: (...a) => ({
       first: async () => db.prepare(sql).get(...a),
-      run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...a).changes) } })
+      run: async () => {
+        const result = db.prepare(sql).run(...a);
+        return { meta: { changes: Number(result.changes), last_row_id: Number(result.lastInsertRowid) } };
+      }
     })
   });
   return { db, env: { DB: { prepare } } };
@@ -75,7 +78,7 @@ test("ECDC keeps RSV totals, merges identical rows and skips conflicting ones", 
   const head = csv.split("\n")[0];
   const line = (week, value) =>
     `primary care sentinel,Austria,${year}-W${week},RSV,RSV,RSV,detections,total,${value}`;
-  const result = selectECDCRows([head, line(10, 4), line(10, 4), line(11, 1), line(11, 2)].join("\n"));
+  const result = selectECDCRows([head, line(10, 4), line(10, 4), line(11, 1), line(11, 2), line(11, 1)].join("\n"));
   assert.deepEqual(result.rows.map(r => [r[3], r[4]]), [[`${year}-W10`, 4]]);
   assert.equal(result.conflicts, 1);
 });
