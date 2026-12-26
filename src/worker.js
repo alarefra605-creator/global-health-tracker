@@ -133,15 +133,30 @@ async function updateWHOFluNet(env) {
 async function updateECDC(env) {
   const response = await fetch(ECDC_URL, { headers: { Accept: "text/csv" } });
   if (!response.ok) throw new Error("ECDC dataset HTTP " + response.status);
-  const iterator = parseCSV(await response.text()), first = iterator.next();
+  const csvText = await response.text();
+  const iterator = parseCSV(csvText), first = iterator.next();
   if (first.done) throw new Error("ECDC dataset returned no header");
   const headers = first.value.map(x => x.trim().toLowerCase()), col = name => headers.indexOf(name);
   for (const name of ["countryname","yearweek","pathogen","indicator","value"]) {
     if (col(name) < 0) throw new Error("ECDC dataset schema missing " + name);
   }
+
+  let latestPeriod = "";
+  for (const row of parseCSV(csvText)) {
+    const period = String(row[col("yearweek")] || "");
+    if (period && period > latestPeriod) latestPeriod = period;
+  }
+  const latestWeek = isoWeekStart(latestPeriod);
+  if (!latestWeek) throw new Error("ECDC dataset has an unsupported yearweek value: " + latestPeriod);
+  const ageDays = (Date.now() - latestWeek.getTime()) / 86400000;
+  if (ageDays > 42) {
+    throw new Error("ECDC downloadable dataset is stale: latest observation " + latestPeriod +
+      " is " + Math.floor(ageDays) + " days old; no new records imported");
+  }
+
   const minYear = new Date().getUTCFullYear() - 2, now = new Date().toISOString();
   let batch = [], count = 0;
-  for (const row of iterator) {
+  for (const row of parseCSV(csvText)) {
     const period = row[col("yearweek")], country = row[col("countryname")];
     const year = Number(String(period || "").slice(0,4)), indicator = String(row[col("indicator")] || "").toLowerCase();
     const value = Number(row[col("value")]);
@@ -156,6 +171,15 @@ async function updateECDC(env) {
   return count;
 }
 
+function isoWeekStart(value) {
+  const match = String(value || "").match(/^(\\d{4})-?W?(\\d{2})$/i);
+  if (!match) return null;
+  const year = Number(match[1]), week = Number(match[2]);
+  if (week < 1 || week > 53) return null;
+  const jan4 = new Date(Date.UTC(year,0,4));
+  const mondayOffset = (jan4.getUTCDay() + 6) % 7;
+  return new Date(Date.UTC(year,0,4 - mondayOffset + (week - 1) * 7));
+}
 function surveillanceInsert(env,source,country,pathogen,indicator,period,value,unit,sourceUrl,fetchedAt) {
   return env.DB.prepare(
     `INSERT INTO surveillance_records (source,country,pathogen,indicator,period,value,unit,source_url,fetched_at)
