@@ -26,13 +26,13 @@ A public Arabic/English infectious-disease surveillance dashboard built on Cloud
 
 The new functionality uses an additive migration, `migrations/0002_surveillance_news.sql`. It creates `surveillance_records`, `health_news` and `alert_delivery`; it does not drop, rename or replace the existing `indicators` or `sync_log` tables.
 
-After merging the feature branch into the deployment branch, apply pending migrations to the existing D1 database:
+Before deploying the updated Worker, check out this feature branch and apply the additive migration to the existing D1 database:
 
 ```bash
 npx wrangler d1 migrations apply global-health-tracker-db --remote
 ```
 
-Do not create a new D1 database or run `db:create` for this upgrade. Confirm the configured database name and ID in `wrangler.jsonc` before applying migrations.
+Only after the migration succeeds should you merge/deploy the updated Worker (especially if Cloudflare auto-deploys on merge). Do not create a new D1 database or run `db:create` for this upgrade. Confirm the configured database name and ID in `wrangler.jsonc` before applying migrations.
 
 ## Telegram notifications (optional)
 
