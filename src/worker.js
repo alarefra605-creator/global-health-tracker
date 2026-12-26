@@ -173,7 +173,7 @@ async function updateECDC(env) {
 }
 
 export function isoWeekStart(value) {
-  const match = String(value || "").match(/^(\\d{4})-?W?(\\d{2})$/i);
+  const match = String(value || "").match(/^(\d{4})-?W?(\d{2})$/i);
   if (!match) return null;
   const year = Number(match[1]), week = Number(match[2]);
   if (week < 1 || week > 53) return null;
