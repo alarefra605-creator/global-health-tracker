@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://global-health-tracker.alarefra605.workers.dev/sitemap.xml
