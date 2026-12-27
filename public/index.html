@@ -214,6 +214,9 @@ a:hover{color:#b2f5ff}
 @media(max-width:760px){.hero{padding-inline:18px}.hero-globe{inset-inline-end:-38px;top:50%;opacity:.28;transform:translateY(-50%) scale(.9)}.hero-copy,.hero-meta{position:relative}.hero-copy{max-width:100%;padding-inline-end:18px}.hero-meta{background:rgba(4,19,30,.62)}}
 @media(prefers-reduced-motion:reduce){.globe-sphere,.globe-sphere svg,.globe-node,.globe-signal{animation:none!important}.globe-orbit{opacity:.5}}
 
+
+/* Developer profile */
+.developer-section{padding:54px 0 64px}.developer-card{display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:30px;align-items:center;max-width:900px;margin:24px auto 0;padding:24px;border:1px solid rgba(130,170,190,.22);border-radius:24px;background:linear-gradient(135deg,rgba(24,52,70,.9),rgba(12,29,43,.96));box-shadow:0 18px 55px rgba(0,0,0,.2)}.developer-photo{display:block;width:100%;max-height:360px;aspect-ratio:4/5;object-fit:cover;object-position:center 35%;border-radius:18px;border:1px solid rgba(130,190,200,.3)}.developer-copy .eyebrow{color:#58c8b8;letter-spacing:.14em;font-size:.78rem;font-weight:700}.developer-copy h2{margin:10px 0 12px;font-size:clamp(1.5rem,3vw,2.15rem);color:#f2f7fa}.developer-copy p{color:#b7cbd7;line-height:1.9;max-width:560px}.developer-role{display:inline-flex;margin-top:8px;padding:8px 13px;border:1px solid rgba(88,200,184,.35);border-radius:999px;color:#75d8c9;font-size:.9rem}@media(max-width:700px){.developer-section{padding:38px 0}.developer-card{grid-template-columns:1fr;gap:20px;padding:16px;margin:18px 12px}.developer-photo{max-width:300px;max-height:330px;margin:auto}.developer-copy{text-align:center}}
 </style>
 </head>
 <body>
@@ -273,6 +276,8 @@ a:hover{color:#b2f5ff}
   <article class="panel source-card"><h3>WHO</h3><p data-i18n="whoDesc">منظمة الصحة العالمية — المرجع الدولي للصحة العامة.</p><div class="source-meta"><span class="tag external" data-i18n="external">مرجع خارجي</span></div><a href="https://www.who.int/" target="_blank" rel="noopener">WHO ↗</a></article>
  </section>
 </main>
+
+<section class="developer-section shell" aria-labelledby="developer-title"><div class="section-heading"><p class="eyebrow">THE PERSON BEHIND THE PROJECT</p><h2 id="developer-title">About the Developer</h2></div><div class="developer-card"><img class="developer-photo" src="/2d7cd047-d409-4819-811f-0fc6fad4aa44.png" alt="Alaref Ramadan Ahmed Mohamed, creator of Global Health Tracker" loading="lazy"><div class="developer-copy"><span class="eyebrow">FOUNDER &amp; CREATOR</span><h2>Alaref Ramadan Ahmed Mohamed</h2><p>Creator of Global Health Tracker — an independent project focused on making infectious-disease surveillance information clearer and more accessible through trusted public-health sources.</p><span class="developer-role">Global Health Tracker</span></div></div></section>
 <footer><div class="shell footerline"><span>GLOBAL HEALTH TRACKER · <span data-i18n="footerNote">مشروع معلوماتي مستقل، وليس أداة تشخيص طبي.</span></span><span data-i18n="footerData">البيانات تخضع لتعريفات وتغطية كل مصدر وتاريخ نشره.</span></div></footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
