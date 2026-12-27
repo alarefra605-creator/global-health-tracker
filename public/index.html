@@ -261,6 +261,9 @@ a:hover{color:#b2f5ff}
     <div class="source-row"><span class="source-name">WHO · Disease Outbreak News</span><span class="tag external" id="whoNewsStatus">—</span></div>
     <div class="source-row"><span class="source-name">ECDC · News</span><span class="tag external" id="ecdcNewsStatus">—</span></div>
     <div class="source-row"><span class="source-name">ECDC · Epidemiological updates</span><span class="tag external" id="ecdcEpiStatus">—</span></div>
+    <div class="source-row"><span class="source-name">WHO Africa · Emergencies</span><span class="tag external" id="whoAfroStatus">—</span></div>
+    <div class="source-row"><span class="source-name">ECDC · Threats report</span><span class="tag external" id="ecdcCdtrStatus">—</span></div>
+    <div class="source-row"><span class="source-name">ECDC · Risk assessments</span><span class="tag external" id="ecdcRiskStatus">—</span></div>
    </article>
   </div>
  </section>
@@ -366,7 +369,7 @@ async function loadSyncStatus(){
   const response=await fetch("/api/sync-status",{cache:"no-store"});
   if(!response.ok)throw new Error("API "+response.status);
   const payload=await response.json(),rows=payload.data||[];
-  [["CDC Socrata","cdcStatus"],["WHO FluNet","whoStatus"],["ECDC ERVISS","ecdcStatus"],["WHO Disease Outbreak News","whoNewsStatus"],["ECDC News","ecdcNewsStatus"],["ECDC Epidemiological Updates","ecdcEpiStatus"]].forEach(([source,id])=>{
+  [["CDC Socrata","cdcStatus"],["WHO FluNet","whoStatus"],["ECDC ERVISS","ecdcStatus"],["WHO Disease Outbreak News","whoNewsStatus"],["ECDC News","ecdcNewsStatus"],["ECDC Epidemiological Updates","ecdcEpiStatus"],["WHO AFRO Emergencies","whoAfroStatus"],["ECDC Communicable Disease Threats","ecdcCdtrStatus"],["ECDC Risk Assessments","ecdcRiskStatus"]].forEach(([source,id])=>{
    const item=rows.find(r=>r.source===source),el=$(id);
    if(!item){el.textContent=tr("notRun");el.className="tag external";return}
    const ok=String(item.status||"").toLowerCase()==="success";
@@ -375,7 +378,7 @@ async function loadSyncStatus(){
    el.className=ok?"tag":"tag external";
   });
  }catch(error){
-  ["cdcStatus","whoStatus","ecdcStatus","whoNewsStatus","ecdcNewsStatus","ecdcEpiStatus"].forEach(id=>{const el=$(id);if(el){el.textContent=tr("offline");el.className="tag external"}});
+  ["cdcStatus","whoStatus","ecdcStatus","whoNewsStatus","ecdcNewsStatus","ecdcEpiStatus","whoAfroStatus","ecdcCdtrStatus","ecdcRiskStatus"].forEach(id=>{const el=$(id);if(el){el.textContent=tr("offline");el.className="tag external"}});
  }
 }
 async function loadNews(){
