@@ -54,7 +54,9 @@ export default {
     }
   },
   async scheduled(controller, env, ctx) {
-    ctx.waitUntil(runScheduledSync(env));
+    // Check news frequently without re-downloading the large surveillance datasets.
+    if (controller.cron === "*/15 * * * *") ctx.waitUntil(runNewsSync(env));
+    else ctx.waitUntil(runScheduledSync(env));
   }
 };
 
@@ -63,11 +65,16 @@ export async function runScheduledSync(env) {
   await runSource(env, "CDC Socrata", () => updateCDC(env));
   await runSource(env, "WHO FluNet", () => updateWHOFluNet(env));
   await runSource(env, "ECDC ERVISS", () => updateECDC(env));
+  await runNewsSync(env);
+  try { await retryPendingTelegram(env); }
+  catch (error) { console.error("Telegram retry failed", error); }
+}
+
+export async function runNewsSync(env) {
   await runSource(env, "WHO Disease Outbreak News", () => updateNewsFeed(env, WHO_DON_RSS, "WHO"));
   await runSource(env, "ECDC News", () => updateNewsFeed(env, ECDC_NEWS_RSS, "ECDC"));
   await runSource(env, "ECDC Epidemiological Updates", () => updateNewsFeed(env, ECDC_EPI_RSS, "ECDC Epidemiological Updates"));
-  try { await retryPendingTelegram(env); }
-  catch (error) { console.error("Telegram retry failed", error); }
+  return { ok: true };
 }
 
 export async function runSource(env, source, operation) {
