@@ -1,9 +1,12 @@
 const CDC_URL = "https://data.cdc.gov/resource/seuz-s2cv.json?$select=week_end,pathogen,percent_test_positivity&$order=week_end%20DESC&$limit=100";
 const WHO_FLUNET_URL = "https://xmart-api-public.who.int/FLUMART/VIW_FNT?$format=csv&$filter=ISO_YEAR%20ge%202025";
 const ECDC_URL = "https://raw.githubusercontent.com/EU-ECDC/Respiratory_viruses_weekly_data/main/data/sentinelTestsDetectionsPositivity.csv";
-const WHO_DON_RSS = "https://www.who.int/feeds/entity/csr/don/en/rss.xml";
+const WHO_DON_API_URL = "https://www.who.int/api/news/diseaseoutbreaknews?$orderby=PublicationDate%20desc&$top=50";
+const WHO_AFRO_RSS = "https://www.afro.who.int/rss/emergencies.xml";
 const ECDC_NEWS_RSS = "https://www.ecdc.europa.eu/en/taxonomy/term/1307/feed";
 const ECDC_EPI_RSS = "https://www.ecdc.europa.eu/en/taxonomy/term/1310/feed";
+const ECDC_CDTR_RSS = "https://www.ecdc.europa.eu/en/taxonomy/term/1505/feed";
+const ECDC_RISK_RSS = "https://www.ecdc.europa.eu/en/taxonomy/term/1295/feed";
 
 export default {
   async fetch(request, env) {
@@ -71,9 +74,12 @@ export async function runScheduledSync(env) {
 }
 
 export async function runNewsSync(env) {
-  await runSource(env, "WHO Disease Outbreak News", () => updateNewsFeed(env, WHO_DON_RSS, "WHO"));
+  await runSource(env, "WHO Disease Outbreak News", () => updateWHODiseaseOutbreakNews(env));
+  await runSource(env, "WHO AFRO Emergencies", () => updateNewsFeed(env, WHO_AFRO_RSS, "WHO AFRO"));
   await runSource(env, "ECDC News", () => updateNewsFeed(env, ECDC_NEWS_RSS, "ECDC"));
   await runSource(env, "ECDC Epidemiological Updates", () => updateNewsFeed(env, ECDC_EPI_RSS, "ECDC Epidemiological Updates"));
+  await runSource(env, "ECDC Communicable Disease Threats", () => updateNewsFeed(env, ECDC_CDTR_RSS, "ECDC CDTR"));
+  await runSource(env, "ECDC Risk Assessments", () => updateNewsFeed(env, ECDC_RISK_RSS, "ECDC Risk Assessments"));
   return { ok: true };
 }
 
@@ -293,11 +299,34 @@ async function updateNewsFeed(env, feedUrl, source) {
   });
   if (!response.ok) throw new Error(source + " RSS HTTP " + response.status);
 
-  const items = parseNewsFeed(await response.text());
+  return storeNewsItems(env, source, parseNewsFeed(await response.text()));
+}
+
+async function updateWHODiseaseOutbreakNews(env) {
+  const response = await fetch(WHO_DON_API_URL, { headers: { Accept: "application/json" } });
+  if (!response.ok) throw new Error("WHO Disease Outbreak News API HTTP " + response.status);
+  const payload = await response.json();
+  if (!Array.isArray(payload.value)) throw new Error("WHO Disease Outbreak News API returned an unexpected schema");
+  const items = payload.value.map(item => {
+    const rawUrl = String(item.ItemDefaultUrl || item.UrlName || "").trim();
+    const url = /^https?:\\/\\//i.test(rawUrl) ? rawUrl :
+      "https://www.who.int/" + rawUrl.replace(/^\\/+/, "");
+    const published = item.PublicationDateAndTime || item.PublicationDate || item.DateCreated;
+    const date = published ? new Date(published) : null;
+    return {
+      title: stripHTML(item.UseOverrideTitle && item.OverrideTitle ? item.OverrideTitle : item.Title || "").slice(0, 500),
+      url,
+      summary: stripHTML(item.Summary || item.Response || "").slice(0, 1200),
+      publishedAt: date && Number.isFinite(date.getTime()) ? date.toISOString() : null
+    };
+  }).filter(item => item.title && /^https:\\/\\//i.test(item.url));
+  return storeNewsItems(env, "WHO", items);
+}
+
+async function storeNewsItems(env, source, items) {
   let inserted = 0;
   for (const item of items) {
-    // These feeds are institution-curated; a narrow English keyword filter can
-    // incorrectly discard valid notices, so retain every valid official entry.
+    // Keep valid official entries; source publication alone is not an outbreak confirmation.
     const result = await env.DB.prepare(
       `INSERT INTO health_news (source,title,url,summary,published_at,verification_status,fetched_at)
        VALUES (?,?,?,?,?,'official_source',?) ON CONFLICT(url) DO NOTHING`
