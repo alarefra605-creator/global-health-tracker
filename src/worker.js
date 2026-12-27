@@ -309,8 +309,8 @@ async function updateWHODiseaseOutbreakNews(env) {
   if (!Array.isArray(payload.value)) throw new Error("WHO Disease Outbreak News API returned an unexpected schema");
   const items = payload.value.map(item => {
     const rawUrl = String(item.ItemDefaultUrl || item.UrlName || "").trim();
-    const url = /^https?:\\/\\//i.test(rawUrl) ? rawUrl :
-      "https://www.who.int/" + rawUrl.replace(/^\\/+/, "");
+    const url = /^https?:\/\//i.test(rawUrl) ? rawUrl :
+      "https://www.who.int/" + rawUrl.replace(/^\/+/, "");
     const published = item.PublicationDateAndTime || item.PublicationDate || item.DateCreated;
     const date = published ? new Date(published) : null;
     return {
@@ -319,7 +319,7 @@ async function updateWHODiseaseOutbreakNews(env) {
       summary: stripHTML(item.Summary || item.Response || "").slice(0, 1200),
       publishedAt: date && Number.isFinite(date.getTime()) ? date.toISOString() : null
     };
-  }).filter(item => item.title && /^https:\\/\\//i.test(item.url));
+  }).filter(item => item.title && /^https:\/\//i.test(item.url));
   return storeNewsItems(env, "WHO", items);
 }
 
